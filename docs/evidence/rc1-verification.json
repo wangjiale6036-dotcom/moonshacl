@@ -1,0 +1,176 @@
+{
+  "recordedAt": "2026-12-07T02:22:31.131Z",
+  "timezone": "Asia/Shanghai",
+  "sourceRevision": "18e128d455238f36a2d7aa4fd7bc0d0909c62e51",
+  "version": "0.5.0",
+  "baselineReproduction": {
+    "sourceRevision": "00de49bbc770b546c84edcaa0471ce754b75881f",
+    "toolchain": "1.0.0-rc1+3c0520448",
+    "targets": [
+      "js",
+      "wasm-gc",
+      "native"
+    ],
+    "result": "All fail before compilation while installing quickcheck@0.14.0: moon.mod.json is no longer supported."
+  },
+  "cleanCheckout": true,
+  "registryDependencies": [
+    {
+      "name": "thy1016/moonttl",
+      "version": "0.4.1",
+      "archiveSHA256": "8b40539740900ae469cad3c35b8ec0c5b7226573ac3072da379f283206340aaa",
+      "moduleConfigMatchesRegistry": true
+    },
+    {
+      "name": "moonbitlang/async",
+      "version": "0.22.4",
+      "archiveSHA256": "2ffdb85cb229cfe9219161a7f2b959215a79a0d75b7e642cb346713f168a1457",
+      "moduleConfigMatchesRegistry": true
+    },
+    {
+      "name": "moonbitlang/quickcheck",
+      "version": "0.15.1",
+      "archiveSHA256": "5af132bc23dd241c0bd5bdb6ade860d1fc1792f78cd26aa08da66dc49b6767d0",
+      "moduleConfigMatchesRegistry": true
+    },
+    {
+      "name": "moonbit-community/quickcheck_statemachine",
+      "version": "0.0.1",
+      "archiveSHA256": "f1b5f8db75ff69430169ecb8eca23e26c9774318deb3a3d68633ecea54c85653",
+      "moduleConfigMatchesRegistry": true
+    }
+  ],
+  "verification": {
+    "verifiedAt": "2026-12-07T02:21:19.945Z",
+    "versions": {
+      "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+      "node": "v24.21.0"
+    },
+    "dependencies": [
+      {
+        "name": "moonbit-community/quickcheck_statemachine",
+        "version": "0.0.1"
+      },
+      {
+        "name": "moonbitlang/async",
+        "version": "0.22.4"
+      },
+      {
+        "name": "moonbitlang/quickcheck",
+        "version": "0.15.1"
+      },
+      {
+        "name": "thy1016/moonttl",
+        "version": "0.4.1"
+      }
+    ],
+    "backends": [
+      {
+        "target": "js",
+        "build": "passed",
+        "tests": 1756,
+        "passed": 1756,
+        "failed": 0,
+        "w3c": {
+          "passed": 98,
+          "rejected": 0,
+          "failed": 0
+        },
+        "consumerDemo": "passed"
+      },
+      {
+        "target": "wasm-gc",
+        "build": "passed",
+        "tests": 1756,
+        "passed": 1756,
+        "failed": 0,
+        "w3c": {
+          "passed": 98,
+          "rejected": 0,
+          "failed": 0
+        },
+        "consumerDemo": "passed"
+      },
+      {
+        "target": "native",
+        "build": "passed",
+        "tests": 1756,
+        "passed": 1756,
+        "failed": 0,
+        "w3c": {
+          "passed": 98,
+          "rejected": 0,
+          "failed": 0
+        },
+        "consumerDemo": "passed"
+      }
+    ],
+    "bridgeBoundaryChecks": 38,
+    "cliChecks": 18,
+    "independentOracle": {
+      "engines": [
+        {
+          "name": "rdf-validate-shacl",
+          "version": "0.6.5"
+        },
+        {
+          "name": "pySHACL",
+          "version": "0.30.1",
+          "rdflib": "7.6.0"
+        }
+      ],
+      "cases": 142,
+      "comparisonCounts": {
+        "total": 284,
+        "matched": 276,
+        "documentedEngineDivergences": 7,
+        "documentedEngineErrors": 1,
+        "unexpectedFailures": 0
+      },
+      "projectionSelfTests": 3
+    },
+    "incrementalEquivalenceProposalsPerBackend": 2000
+  },
+  "additionalChecks": {
+    "coreCases": 10,
+    "demoDistribution": 12,
+    "realCatalogue": 41,
+    "benchmarkSmoke": "passed",
+    "releaseInstallation": 6,
+    "oldToolchainGate": "rejected with an explicit compiler-version message"
+  },
+  "browser": {
+    "verifiedAt": "2026-12-07T02:22:10.203Z",
+    "browser": "158.0.8127.38",
+    "source": "18e128d455238f36a2d7aa4fd7bc0d0909c62e51",
+    "checks": [
+      "Web Worker starts from the standalone demo and validates the people graph",
+      "Shared-name deletion rejects and distinguishes proposal and saved graph",
+      "Atomic rename with quotes and non-ASCII text commits; downloads match worker response",
+      "Second deletion uses the latest saved graph and rolls back",
+      "Reset returns the initial graph and compact mode renders at 390px",
+      "Real catalogue shows provenance, rejects deletion, repairs and exports the committed graph",
+      "Performance view renders formal measurements and serves the independent rerun report"
+    ],
+    "failed": 0
+  },
+  "scope": "Post-deadline compatibility repair. Original October/November evidence and release tags remain historical.",
+  "ci": {
+    "runId": 47734983179,
+    "sourceRevision": "18e128d455238f36a2d7aa4fd7bc0d0909c62e51",
+    "url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/47734983179",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "verify (ubuntu-latest)",
+        "conclusion": "success",
+        "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/47734983179/job/146352804631"
+      },
+      {
+        "name": "verify (windows-latest)",
+        "conclusion": "success",
+        "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/47734983179/job/146352804758"
+      }
+    ]
+  }
+}

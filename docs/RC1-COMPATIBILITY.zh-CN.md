@@ -23,6 +23,8 @@ MoonTTL 0.4.1 的正式清单声明了新版 async 和 quickcheck，使完整依
 
 `scripts/runtime.mjs` 优先使用显式 `MOON_HOME`，其次查找本地 `.tools/moon-rc1`，最后使用 PATH。无效的 `MOON_HOME` 直接报错。测试开始时核对精确编译器版本，安装后核对四个传递依赖版本及各自的 `moon.mod`，每个后端分别运行 build 和 test。GitHub CI 的编译器与 Core 也固定到相同 rc1。
 
+Windows 和 Linux 的 rc1 CI 已完整通过，均执行三个后端的显式 build 与 test，以及演示、真实目录和发行检查。[双平台 CI](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/47734983179)
+
 ## 复验
 
 先按[官方安装说明](https://www.moonbitlang.com/download)安装固定版本。Linux/macOS 可使用官方安装器的版本参数。
@@ -54,6 +56,8 @@ node scripts/benchmark.mjs --smoke
 ```
 
 本地 rc1 完整测试已通过，三个后端各 1,756 项测试及 98 个固定 Core 用例通过，JSON 38 项、CLI 18 项、独立消费三后端通过。双引擎对照保留 7 个已记录差异和 1 个已记录异常。输出中的旧目录名 `audit/2026-10-10` 属于历史命名，实际执行日期记录在 `verification.json`。
+
+干净克隆另通过 10 个业务案例、12 类演示分发检查、41 项真实目录检查、基准快速检查和 6 项发行隔离安装检查。Chrome 158 实际执行七组交互检查通过。四个正式依赖归档的 SHA-256 与官方索引匹配，安装后的模块清单与归档原字节一致。[机器验收记录](evidence/rc1-verification.json)
 
 性能原始记录继续标注 10 月所用工具链和源码，rc1 快速检查验证构建及语义。完整性能数字仍以各自存档为准。
 
