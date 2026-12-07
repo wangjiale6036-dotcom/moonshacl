@@ -14,11 +14,25 @@ function run(binary,args,name) {
   }
   return text;
 }
+const toolchain=run(moon,['version','--all'],'toolchain');
+assert(toolchain.includes('moonc v1.0.0-rc1+3c0520448 '), 'Use the pinned MoonBit 1.0.0-rc1+3c0520448 toolchain (set MOON_HOME if needed).');
+console.log('Pinned MoonBit 1.0.0-rc1 toolchain verified.');
 run(moon,['fmt','--check'],'fmt-check');
 run(moon,['check'],'check');
+const dependencyTree=JSON.parse(run(moon,['tree','--json'],'dependency-tree'));
+const dependencies=dependencyTree.modules.filter(module=>module.source.kind==='registry')
+  .map(({name,version})=>({name,version})).sort((a,b)=>a.name.localeCompare(b.name));
+assert.deepEqual(dependencies,[
+  {name:'moonbit-community/quickcheck_statemachine',version:'0.0.1'},
+  {name:'moonbitlang/async',version:'0.22.4'},
+  {name:'moonbitlang/quickcheck',version:'0.15.1'},
+  {name:'thy1016/moonttl',version:'0.4.1'},
+], 'The rc1-compatible dependency graph has changed; review it before updating this gate.');
+for(const {name} of dependencies)assert(fs.existsSync(`.mooncakes/${name}/moon.mod`), `${name}: a supported moon.mod is required`);
 console.log(run(process.execPath,['scripts/verify-fixtures.mjs'],'fixtures').trim());
 const rows=[];
 for(const target of ['js','wasm-gc','native']) {
+  run(moon,['build','--target',target],`build-${target}`);
   const log=run(moon,['test','--target',target],`test-${target}`);
   const conformance=JSON.parse(log.split(/\r?\n/).find(line=>line.startsWith('CONFORMANCE_JSON=')).slice('CONFORMANCE_JSON='.length));
   assert.deepEqual([conformance.passed,conformance.rejected,conformance.failed],[98,0,0]);
@@ -32,7 +46,7 @@ for(const target of ['js','wasm-gc','native']) {
   const demo=run(moon,['run','src/demo','--target',target],`demo-${target}`);
   assert(demo.includes('committed=false; graphTriples=8'));
   assert(demo.includes('committed=true'));
-  rows.push({target,tests:Number(summary[1]),passed:Number(summary[2]),failed:0,w3c:{passed:98,rejected:0,failed:0},consumerDemo:'passed'});
+  rows.push({target,build:'passed',tests:Number(summary[1]),passed:Number(summary[2]),failed:0,w3c:{passed:98,rejected:0,failed:0},consumerDemo:'passed'});
   console.log(`${target}: ${summary[2]}/${summary[1]} MoonBit tests; W3C 98 passed, zero exclusions; consumer demo passed.`);
 }
 run(process.execPath,['scripts/build.mjs'],'build-js');
@@ -45,7 +59,7 @@ assert.equal(oracle.comparisonCounts.unexpectedFailures,0);
 assert(oracle.cases.every(c=>c.semanticExpectationPassed && c.inputGraphsIsomorphic && c.jsonRdfConsistent));
 const bridge=JSON.parse(fs.readFileSync('artifacts/bridge-checks.json','utf8'));
 const cli=JSON.parse(fs.readFileSync('artifacts/cli-checks.json','utf8'));
-fs.writeFileSync(`${outputDir}/verification.json`,JSON.stringify({verifiedAt:new Date().toISOString(),versions,backends:rows,bridgeBoundaryChecks:bridge.checks,cliChecks:cli.checks,independentOracle:{engines:oracle.engines,cases:oracle.cases.length,comparisonCounts:oracle.comparisonCounts,projectionSelfTests:oracle.projectionSelfTests},incrementalEquivalenceProposalsPerBackend:2000},null,2));
+fs.writeFileSync(`${outputDir}/verification.json`,JSON.stringify({verifiedAt:new Date().toISOString(),versions,dependencies,backends:rows,bridgeBoundaryChecks:bridge.checks,cliChecks:cli.checks,independentOracle:{engines:oracle.engines,cases:oracle.cases.length,comparisonCounts:oracle.comparisonCounts,projectionSelfTests:oracle.projectionSelfTests},incrementalEquivalenceProposalsPerBackend:2000},null,2));
 console.log('Verification evidence saved in audit/2026-10-10/verification.json');
 console.log(run(process.execPath,['scripts/source-audit.mjs'],'source-audit').trim());
 console.log(run(process.execPath,['scripts/export-evidence.mjs'],'export-evidence').trim());

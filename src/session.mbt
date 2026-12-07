@@ -43,7 +43,7 @@ fn cached_validate(
   graph : Graph,
   cache : Map[(Term, Term), Cached],
   changes : Map[Read, Bool],
-  retain_cache? : Bool = true,
+  retain_cache~ : Bool = true,
 ) -> (Report, Map[(Term, Term), Cached]) raise ValidationFailure {
   let next : Map[(Term, Term), Cached] = Map([])
   let results = []
@@ -110,7 +110,7 @@ fn Session::candidate(
   self : Session,
   additions : Array[Triple],
   removals : Array[Triple],
-  retain_cache? : Bool = true,
+  retain_cache~ : Bool = true,
 ) -> (Graph, Report, Map[(Term, Term), Cached]) raise ValidationFailure {
   let removed : Map[Triple, Bool] = Map([])
   let added : Map[Triple, Bool] = Map([])

@@ -1,9 +1,9 @@
 ///|
 /// Opaque benchmark state. JS only schedules and times exported MoonBit calls.
 pub struct Fixture {
-  people : Int
-  sharing : Int
-  changes : Int
+  people : Int32
+  sharing : Int32
+  changes : Int32
   data_text : String
   shapes_text : String
   shapes : @moonshacl.Graph
@@ -45,7 +45,7 @@ fn make_candidate_hashed(
 }
 
 ///|
-pub fn prepare(people : Int, sharing : Int, changes : Int) -> Fixture {
+pub fn prepare(people : Int32, sharing : Int32, changes : Int32) -> Fixture {
   prepare_checked(people, sharing, changes) catch {
     _ => abort("Benchmark fixture validation failed")
   }
@@ -53,9 +53,9 @@ pub fn prepare(people : Int, sharing : Int, changes : Int) -> Fixture {
 
 ///|
 fn prepare_checked(
-  people : Int,
-  sharing : Int,
-  changes : Int,
+  people : Int32,
+  sharing : Int32,
+  changes : Int32,
 ) -> Fixture raise @moonshacl.ValidationFailure {
   if people <= 0 ||
     sharing <= 0 ||
@@ -128,7 +128,7 @@ fn prepare_checked(
 ///|
 /// The timed boundary returns a small checksum and does not serialize reports.
 /// All repeated preview/apply calls retain the SAME session and its cache.
-pub fn measure(f : Fixture, operation : Int) -> Int {
+pub fn measure(f : Fixture, operation : Int32) -> Int32 {
   measure_checked(f, operation) catch {
     _ => abort("Benchmark operation validation failed")
   }
@@ -137,8 +137,8 @@ pub fn measure(f : Fixture, operation : Int) -> Int {
 ///|
 fn measure_checked(
   f : Fixture,
-  operation : Int,
-) -> Int raise @moonshacl.ValidationFailure {
+  operation : Int32,
+) -> Int32 raise @moonshacl.ValidationFailure {
   match operation {
     0 => (@turtle.parse(f.data_text) |> Result::unwrap).size()
     1 => (@turtle.parse(f.shapes_text) |> Result::unwrap).size()

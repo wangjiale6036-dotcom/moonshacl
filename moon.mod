@@ -1,9 +1,9 @@
 name = "wangjiale6036-dotcom/moonshacl"
 
-version = "0.4.0"
+version = "0.5.0"
 
 import {
-  "thy1016/moonttl@0.3.0",
+  "thy1016/moonttl@0.4.1",
 }
 
 source = "src"

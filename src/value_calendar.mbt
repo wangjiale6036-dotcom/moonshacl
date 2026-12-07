@@ -6,7 +6,7 @@ priv struct CalendarValue {
 }
 
 ///|
-fn calendar_floor_div(n : BigInt, d : Int) -> BigInt {
+fn calendar_floor_div(n : BigInt, d : Int32) -> BigInt {
   let divisor = BigInt::from_int(d)
   let quotient = n / divisor
   if n.compare_int(0) < 0 && !(n % divisor).is_zero() {
@@ -17,7 +17,7 @@ fn calendar_floor_div(n : BigInt, d : Int) -> BigInt {
 }
 
 ///|
-fn calendar_two_digits(s : String) -> Int? {
+fn calendar_two_digits(s : String) -> Int32? {
   if s.length() != 2 || !digits(s) {
     return None
   }
@@ -187,7 +187,7 @@ fn parse_calendar(s : String, datetime : Bool) -> CalendarValue? {
 }
 
 ///|
-fn compare_calendar_instant(a : CalendarValue, b : CalendarValue) -> Int {
+fn compare_calendar_instant(a : CalendarValue, b : CalendarValue) -> Int32 {
   let seconds = scalar_sign(a.seconds.compare(b.seconds))
   if seconds != 0 {
     return seconds
@@ -206,8 +206,8 @@ fn compare_calendar_instant(a : CalendarValue, b : CalendarValue) -> Int {
 fn compare_calendar(
   a : CalendarValue,
   b : CalendarValue,
-  implicit_timezone? : Int? = None,
-) -> Int? {
+  implicit_timezone~ : Int32? = None,
+) -> Int32? {
   if implicit_timezone is Some(minutes) {
     if minutes < -840 || minutes > 840 {
       return None

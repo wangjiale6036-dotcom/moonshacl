@@ -57,7 +57,7 @@ pub struct Plan {
   shape_order : Array[Term]
   parents : Map[Term, Array[Term]]
   diagnostics : Array[Problem]
-  implicit_timezone : Int?
+  implicit_timezone : Int32?
 }
 
 ///|
@@ -66,7 +66,7 @@ priv struct Compiler {
   problems : Array[Problem]
   diagnostics : Array[Problem]
   strict : Bool
-  max_depth : Int
+  max_depth : Int32
 }
 
 ///|
@@ -666,9 +666,9 @@ fn check_cycle(
 /// max_depth is a configurable resource budget, not a SHACL syntax limit.
 pub fn compile(
   graph : Graph,
-  strict? : Bool = false,
-  max_depth? : Int = 1024,
-  implicit_timezone? : Int? = None,
+  strict~ : Bool = false,
+  max_depth~ : Int32 = 1024,
+  implicit_timezone~ : Int32? = None,
 ) -> Result[Plan, Array[Problem]] {
   let c : Compiler = {
     graph,

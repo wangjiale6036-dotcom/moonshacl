@@ -14,7 +14,7 @@ type Nfa
 pub struct Regex {
   expression : Expr
   nfa : Nfa?
-  groups : Int
+  groups : Int32
   ignore_case : Bool
   multiline : Bool
   dotall : Bool

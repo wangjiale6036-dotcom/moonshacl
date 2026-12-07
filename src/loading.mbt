@@ -6,7 +6,7 @@ pub fn load_shapes(
   shapes : Graph,
   data : Graph,
   resources : Map[String, Graph],
-  root_iri? : String? = None,
+  root_iri~ : String? = None,
 ) -> Result[Graph, String] {
   let imports = "http://www.w3.org/2002/07/owl#imports"
   let links = sh + "shapesGraph"

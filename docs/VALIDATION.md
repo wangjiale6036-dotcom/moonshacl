@@ -1,5 +1,9 @@
 # MoonSHACL 验收记录：优化工作版与发行基线
 
+## 2026-12-07 MoonBit rc1 兼容修复
+
+本轮使用精确的 moonc/Core 1.0.0-rc1+3c0520448，按三个后端分别执行 build 和 test。旧截止版本的 quickcheck 0.14.0 使用已被 rc1 拒绝的 JSON 模块配置。复现、依赖升级、干净源码验收和安装记录集中在[rc1 兼容说明](RC1-COMPATIBILITY.zh-CN.md)。以下保留旧工具链的历史结果。
+
 ## 2026-11-17 干净源码与浏览器复验
 
 从 11 月 10 日的补验提交导出源码并重装锁定的依赖。完整测试、10 个 Core 业务案例、12 类演示分发检查、41 项真实目录检查和 Session 基准快速检查均通过。该补验提交也通过 Windows 和 Linux 的同一套源码 CI。[补验提交](https://github.com/wangjiale6036-dotcom/moonshacl/commit/f98cb107f6be9b87d480ae45ae3ae1095747f621) · [GitHub Actions](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/42804438659)

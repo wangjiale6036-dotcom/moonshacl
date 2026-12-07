@@ -4,17 +4,17 @@
 // position, avoiding exponential repartitioning of nested repeats such as (.+)+.
 priv enum Instruction {
   Accept
-  Consume(CharSet, Int)
-  Any(Int)
-  Begin(Int)
-  Finish(Int)
-  Split(Int, Int)
+  Consume(CharSet, Int32)
+  Any(Int32)
+  Begin(Int32)
+  Finish(Int32)
+  Split(Int32, Int32)
 }
 
 ///|
 struct Nfa {
   code : Array[Instruction]
-  entry : Int
+  entry : Int32
 }
 
 ///|
@@ -23,7 +23,10 @@ priv suberror NfaLimit {
 }
 
 ///|
-fn nfa_emit(code : Array[Instruction], op : Instruction) -> Int raise NfaLimit {
+fn nfa_emit(
+  code : Array[Instruction],
+  op : Instruction,
+) -> Int32 raise NfaLimit {
   if code.length() >= 50000 {
     raise Fallback
   }
@@ -35,9 +38,9 @@ fn nfa_emit(code : Array[Instruction], op : Instruction) -> Int raise NfaLimit {
 ///|
 fn nfa_compile(
   expr : Expr,
-  next : Int,
+  next : Int32,
   code : Array[Instruction],
-) -> Int raise NfaLimit {
+) -> Int32 raise NfaLimit {
   match expr {
     Character(set) => nfa_emit(code, Consume(set, next))
     Dot => nfa_emit(code, Any(next))
@@ -99,14 +102,14 @@ fn make_nfa(expr : Expr) -> Nfa? {
 fn Regex::match_nfa(
   self : Regex,
   nfa : Nfa,
-  chars : Array[Int],
+  chars : Array[Int32],
 ) -> Result[Bool, String] {
-  let mut active : Array[Int] = []
+  let mut active : Array[Int32] = []
   let mut steps = 0
-  let visited : Array[Int] = Array::make(nfa.code.length(), -1)
+  let visited : Array[Int32] = Array::make(nfa.code.length(), -1)
   for pos = 0; pos <= chars.length(); pos = pos + 1 {
     active.push(nfa.entry)
-    let next : Array[Int] = []
+    let next : Array[Int32] = []
     while active.pop() is Some(pc) {
       if visited[pc] == pos {
         continue

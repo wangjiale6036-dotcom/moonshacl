@@ -71,7 +71,7 @@ pub fn Problem::to_json(self : Problem) -> Json {
 ///|
 fn path_triples(
   path : Path,
-  next : Array[Int],
+  next : Array[Int32],
   triples : Array[Triple],
 ) -> Term {
   match path {

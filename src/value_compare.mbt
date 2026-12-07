@@ -4,8 +4,8 @@
 fn compare_terms(
   left : Term,
   right : Term,
-  implicit_timezone? : Int? = None,
-) -> Int? {
+  implicit_timezone~ : Int32? = None,
+) -> Int32? {
   let (a, ad, al, b, bd, bl) = match (left, right) {
     (Literal(a, ad, al), Literal(b, bd, bl)) => (a, ad, al, b, bd, bl)
     _ => return None

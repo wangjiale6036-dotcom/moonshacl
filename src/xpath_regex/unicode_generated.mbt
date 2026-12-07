@@ -2,7 +2,7 @@
 // Derived Unicode data: see licenses/Unicode-DATA-LICENSE.txt.
 
 ///|
-let category_ranges : Array[(Int, Int, String)] = [
+let category_ranges : Array[(Int32, Int32, String)] = [
   (0, 31, "Cc"),
   (32, 32, "Zs"),
   (33, 35, "Po"),
@@ -4013,7 +4013,7 @@ let category_ranges : Array[(Int, Int, String)] = [
 ]
 
 ///|
-let block_ranges : Map[String, (Int, Int)] = {
+let block_ranges : Map[String, (Int32, Int32)] = {
   "BasicLatin": (0, 127),
   "Latin-1Supplement": (128, 255),
   "LatinExtended-A": (256, 383),
@@ -4347,7 +4347,7 @@ let block_ranges : Map[String, (Int, Int)] = {
 }
 
 ///|
-let case_variants : Map[Int, Array[Int]] = {
+let case_variants : Map[Int32, Array[Int32]] = {
   65: [97],
   66: [98],
   67: [99],

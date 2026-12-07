@@ -156,7 +156,7 @@ fn term(
   view : ArrayView[Byte],
   scope : String,
   source : ArrayView[Byte],
-  span : (Int, Int),
+  span : (Int32, Int32),
 ) -> Result[@moonshacl.Term, String] {
   let text = @utf8.decode(Bytes::from_array(view)) catch {
     _ => return Err("Malformed UTF-8 in RDF term")
@@ -263,8 +263,8 @@ fn term(
 /// Use separate scopes when the shapes and data are separate RDF documents.
 pub fn parse(
   text : String,
-  base? : String = "https://moonshacl.invalid/input/",
-  scope? : String = "",
+  base~ : String = "https://moonshacl.invalid/input/",
+  scope~ : String = "",
 ) -> Result[@moonshacl.Graph, Array[String]] {
   let data = @utf8.encode(separate_delimiters(text)).to_array()
   let engine = @gen_trig.TrigEngine::from_bytes(

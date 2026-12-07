@@ -3,10 +3,11 @@ package "wangjiale6036-dotcom/moonshacl"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn compile(Graph, strict? : Bool, max_depth? : Int, implicit_timezone? : Int?) -> Result[Plan, Array[Problem]]
+pub fn compile(Graph, strict? : Bool, max_depth? : Int32, implicit_timezone? : Int32?) -> Result[Plan, Array[Problem]]
 
 pub fn lang_literal(String, String) -> Term
 
@@ -39,12 +40,13 @@ pub struct Graph {
 }
 pub fn Graph::new(Array[Triple]) -> Self
 pub fn Graph::objects(Self, Term, String) -> Array[Term]
-pub fn Graph::size(Self) -> Int
+pub fn Graph::size(Self) -> Int32
 pub fn Graph::subjects(Self, String, Term) -> Array[Term]
 pub fn Graph::to_ntriples(Self) -> String
 pub fn Graph::triples(Self) -> Array[Triple]
 pub fn Graph::values(Self, Term, Path) -> Array[Term]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Path {
   Predicate(String)
   Inverse(Path)
@@ -53,10 +55,10 @@ pub(all) enum Path {
   ZeroOrMore(Path)
   OneOrMore(Path)
   ZeroOrOne(Path)
-} derive(Eq, @debug.Debug)
+}
 pub fn Path::equal(Self, Self) -> Bool
 pub fn Path::not_equal(Self, Self) -> Bool
-pub fn Path::to_json(Self) -> Json
+pub fn Path::to_json(Self) -> @json.Json
 pub fn Path::to_repr(Self) -> @debug.Repr
 
 pub struct Plan {
@@ -64,30 +66,31 @@ pub struct Plan {
   shape_order : Array[Term]
   parents : Map[Term, Array[Term]]
   diagnostics : Array[Problem]
-  implicit_timezone : Int?
+  implicit_timezone : Int32?
 }
 pub fn Plan::diagnostics(Self) -> Array[Problem]
 pub fn Plan::validate(Self, Graph) -> Report raise ValidationFailure
 pub fn Plan::validate_node(Self, Graph, Term, Term) -> Result[Report, String]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Problem {
   node : Term
   predicate : String
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn Problem::equal(Self, Self) -> Bool
 pub fn Problem::not_equal(Self, Self) -> Bool
-pub fn Problem::to_json(Self) -> Json
+pub fn Problem::to_json(Self) -> @json.Json
 pub fn Problem::to_repr(Self) -> @debug.Repr
 
 pub(all) struct Report {
   conforms : Bool
   results : Array[ValidationResult]
-  checked : Int
-  reused : Int
+  checked : Int32
+  reused : Int32
 }
 pub fn Report::to_graph(Self) -> Graph
-pub fn Report::to_json(Self) -> Json
+pub fn Report::to_json(Self) -> @json.Json
 
 pub struct Session {
   plan : Plan
@@ -102,28 +105,30 @@ pub fn Session::report(Self) -> Report raise ValidationFailure
 
 type Shape
 
+#derive(@debug.Debug)
 pub(all) enum Term {
   Iri(String)
   Blank(String)
   Literal(String, String, String?)
-} derive(@debug.Debug)
+}
 pub fn Term::equal(Self, Self) -> Bool
-pub fn Term::hash(Self) -> Int
+pub fn Term::hash(Self) -> Int32
 pub fn Term::hash_combine(Self, Hasher) -> Unit
 pub fn Term::not_equal(Self, Self) -> Bool
-pub fn Term::to_json(Self) -> Json
+pub fn Term::to_json(Self) -> @json.Json
 pub fn Term::to_ntriples(Self) -> String
 pub fn Term::to_repr(Self) -> @debug.Repr
 pub impl Eq for Term
 pub impl Hash for Term
 
+#derive(Eq, Hash, @debug.Debug)
 pub(all) struct Triple {
   subject : Term
   predicate : String
   object : Term
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn Triple::equal(Self, Self) -> Bool
-pub fn Triple::hash(Self) -> Int
+pub fn Triple::hash(Self) -> Int32
 pub fn Triple::hash_combine(Self, Hasher) -> Unit
 pub fn Triple::not_equal(Self, Self) -> Bool
 pub fn Triple::to_repr(Self) -> @debug.Repr
@@ -133,6 +138,7 @@ pub(all) struct Update {
   report : Report
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ValidationResult {
   focus_node : Term
   source_shape : Term
@@ -142,10 +148,10 @@ pub(all) struct ValidationResult {
   value : Term?
   messages : Array[Term]
   details : Array[ValidationResult]
-} derive(Eq, @debug.Debug)
+}
 pub fn ValidationResult::equal(Self, Self) -> Bool
 pub fn ValidationResult::not_equal(Self, Self) -> Bool
-pub fn ValidationResult::to_json(Self) -> Json
+pub fn ValidationResult::to_json(Self) -> @json.Json
 pub fn ValidationResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

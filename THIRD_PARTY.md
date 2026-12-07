@@ -4,9 +4,9 @@ MoonSHACL 原始实现采用 [Apache License 2.0](LICENSE)。以下内容保留�
 
 ## MoonTTL
 
-生产依赖 `thy1016/moonttl@0.3.0`，Apache-2.0，作者及源仓库：[thy7/mbt.ttl](https://www.gitlink.org.cn/thy7/mbt.ttl)，包文档：[Mooncakes](https://mooncakes.io/docs/thy1016/moonttl@0.3.0)。不复制/修改安装包源码；依赖由 Moon 工具获取，许可证随依赖发行。
+生产依赖 `thy1016/moonttl@0.4.1`，Apache-2.0，作者及源仓库：[thy7/mbt.ttl](https://www.gitlink.org.cn/thy7/mbt.ttl)，包文档：[Mooncakes](https://mooncakes.io/docs/thy1016/moonttl@0.4.1)。不复制/修改安装包源码；依赖由 Moon 工具获取，许可证随依赖发行。
 
-Turtle 适配调用其 `gen_trig`、`gen_nquads` public API。本项目自身代码修正该发布版本的兼容问题：literal 后相邻 comma/semicolon 先作保持词项内容的空白分隔；未展开 slice 的 prefix 检查改到 materializer Deep 验证；已由语法判定的 bare `a` predicate 补回 KwA 标签。另依据原始 term span 区分显式 blank label 与匿名/集合生成节点，避免 MoonTTL 的 genid 标签与用户同名标签合并。所有语法和 materialization 错误仍返回 Err，回归测试检查坏语法、未声明 prefix、named graph 和 blank identity。
+Turtle 适配调用其 `gen_trig`、`gen_nquads` public API。适配层保留了从 0.3.0 起建立的语法和节点身份处理：literal 后相邻 comma/semicolon 先作保持词项内容的空白分隔；未展开 slice 的 prefix 检查改到 materializer Deep 验证；已由语法判定的 bare `a` predicate 补回 KwA 标签。另依据原始 term span 区分显式 blank label 与匿名/集合生成节点，避免 MoonTTL 的 genid 标签与用户同名标签合并。所有语法和 materialization 错误仍返回 Err，回归测试检查坏语法、未声明 prefix、named graph 和 blank identity。
 
 ## W3C 官方测试
 

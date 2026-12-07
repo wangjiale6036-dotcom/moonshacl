@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub fn measure(Fixture, Int) -> Int
+pub fn measure(Fixture, Int32) -> Int32
 
 pub fn metadata(Fixture) -> String
 
-pub fn prepare(Int, Int, Int) -> Fixture
+pub fn prepare(Int32, Int32, Int32) -> Fixture
 
 pub fn verify(Fixture) -> String
 
@@ -18,9 +18,9 @@ pub fn verify(Fixture) -> String
 
 // Types and methods
 pub struct Fixture {
-  people : Int
-  sharing : Int
-  changes : Int
+  people : Int32
+  sharing : Int32
+  changes : Int32
   data_text : String
   shapes_text : String
   shapes : @moonshacl.Graph

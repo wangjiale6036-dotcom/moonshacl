@@ -1,10 +1,11 @@
 ///|
 /// A term's identity includes its lexical spelling and datatype, never its coerced value.
+#derive(@debug.Debug)
 pub(all) enum Term {
   Iri(String)
   Blank(String)
   Literal(String, String, String?)
-} derive(@debug.Debug)
+}
 
 ///|
 pub impl Eq for Term with fn equal(self, other) {
@@ -54,11 +55,12 @@ pub extend Term with Hash::{hash, hash_combine}
 pub extend Term with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Hash, @debug.Debug)
 pub(all) struct Triple {
   subject : Term
   predicate : String
   object : Term
-} derive(Eq, Hash, @debug.Debug)
+}
 
 ///|
 pub extend Triple with Eq::{equal, not_equal}
@@ -113,7 +115,7 @@ pub fn Graph::triples(self : Graph) -> Array[Triple] {
 }
 
 ///|
-pub fn Graph::size(self : Graph) -> Int {
+pub fn Graph::size(self : Graph) -> Int32 {
   self.triples.length()
 }
 
@@ -173,6 +175,7 @@ pub fn Term::to_ntriples(self : Term) -> String {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum Path {
   Predicate(String)
   Inverse(Path)
@@ -181,7 +184,7 @@ pub(all) enum Path {
   ZeroOrMore(Path)
   OneOrMore(Path)
   ZeroOrOne(Path)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend Path with Eq::{equal, not_equal}
@@ -191,11 +194,12 @@ pub extend Path with @debug.Debug::{to_repr}
 
 ///|
 /// Shape compilation errors are not validation results.
+#derive(Eq, @debug.Debug)
 pub(all) struct Problem {
   node : Term
   predicate : String
   message : String
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend Problem with Eq::{equal, not_equal}
@@ -204,6 +208,7 @@ pub extend Problem with Eq::{equal, not_equal}
 pub extend Problem with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct ValidationResult {
   focus_node : Term
   source_shape : Term
@@ -213,7 +218,7 @@ pub(all) struct ValidationResult {
   value : Term?
   messages : Array[Term]
   details : Array[ValidationResult]
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend ValidationResult with Eq::{equal, not_equal}
@@ -225,8 +230,8 @@ pub extend ValidationResult with @debug.Debug::{to_repr}
 pub(all) struct Report {
   conforms : Bool
   results : Array[ValidationResult]
-  checked : Int
-  reused : Int
+  checked : Int32
+  reused : Int32
 }
 
 ///|
@@ -237,11 +242,12 @@ pub(all) suberror ValidationFailure {
 
 ///|
 /// Read dependencies include absence queries, preventing stale minCount/closed results.
+#derive(Eq, Hash)
 priv enum Read {
   Objects(Term, String)
   Subjects(String, Term)
   Outgoing(Term)
-} derive(Eq, Hash)
+}
 
 ///|
 priv struct Reader {

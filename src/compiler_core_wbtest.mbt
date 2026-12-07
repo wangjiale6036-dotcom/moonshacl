@@ -6,7 +6,7 @@ fn compiler_triple(subject : Term, predicate : String, object : Term) -> Triple 
 ///|
 fn compiler_fixture(
   parameters : Array[(String, Term)],
-  property? : Bool = false,
+  property~ : Bool = false,
 ) -> Graph {
   let shape = Iri("urn:compiler:shape")
   let triples = [

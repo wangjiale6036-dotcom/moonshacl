@@ -4,8 +4,8 @@ fn violation(
   focus : Term,
   component : String,
   value : Term?,
-  details? : Array[ValidationResult] = [],
-  override_path? : Path? = None,
+  details~ : Array[ValidationResult] = [],
+  override_path~ : Path? = None,
 ) -> ValidationResult {
   {
     focus_node: focus,
@@ -58,7 +58,7 @@ fn evaluate_shape(
   id : Term,
   focus : Term,
   reader : Reader,
-  depth? : Int = 0,
+  depth~ : Int32 = 0,
 ) -> Array[ValidationResult] raise ValidationFailure {
   if depth >= 256 {
     raise ValidationFailure(
@@ -220,7 +220,7 @@ fn evaluate_shape(
           }
         }
       UniqueLang => {
-        let counts : Map[String, Int] = Map([])
+        let counts : Map[String, Int32] = Map([])
         let languages : Array[String] = []
         for value in values {
           match value {

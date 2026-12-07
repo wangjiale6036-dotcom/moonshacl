@@ -4,7 +4,7 @@ fn scalar_literal(s : String, datatype : String) -> Term {
 }
 
 ///|
-fn scalar_compare(a : String, ad : String, b : String, bd : String) -> Int? {
+fn scalar_compare(a : String, ad : String, b : String, bd : String) -> Int32? {
   compare_terms(scalar_literal(a, ad), scalar_literal(b, bd))
 }
 

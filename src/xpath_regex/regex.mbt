@@ -4,7 +4,7 @@
 pub struct Regex {
   expression : Expr
   nfa : Nfa?
-  groups : Int
+  groups : Int32
   ignore_case : Bool
   multiline : Bool
   dotall : Bool
@@ -12,9 +12,9 @@ pub struct Regex {
 
 ///|
 priv enum CharSet {
-  Range(Int, Int)
+  Range(Int32, Int32)
   Category(String)
-  Block(Int, Int)
+  Block(Int32, Int32)
   Space
   Word
   NameStart
@@ -32,9 +32,9 @@ enum Expr {
   End
   Sequence(Array[Expr])
   Alternate(Array[Expr])
-  Group(Int, Int, Expr)
-  BackReference(Int)
-  Repeat(Expr, Int, Int?, Bool)
+  Group(Int32, Int32, Expr)
+  BackReference(Int32)
+  Repeat(Expr, Int32, Int32?, Bool)
 }
 
 ///|
@@ -45,8 +45,8 @@ priv suberror ParseError {
 ///|
 priv struct Parser {
   chars : Array[Char]
-  mut pos : Int
-  mut groups : Int
+  mut pos : Int32
+  mut groups : Int32
   closed : Array[Bool]
 }
 
@@ -152,7 +152,7 @@ pub fn compile(pattern : String, flags : String) -> Result[Regex, String] {
 }
 
 ///|
-fn Parser::alternation(self : Parser, depth : Int) -> Expr raise ParseError {
+fn Parser::alternation(self : Parser, depth : Int32) -> Expr raise ParseError {
   if depth > 256 {
     raise Invalid("Regular expression nesting exceeds resource limit 256")
   }
@@ -168,14 +168,14 @@ fn Parser::alternation(self : Parser, depth : Int) -> Expr raise ParseError {
 }
 
 ///|
-fn Parser::sequence(self : Parser, depth : Int) -> Expr raise ParseError {
+fn Parser::sequence(self : Parser, depth : Int32) -> Expr raise ParseError {
   let parts : Array[Expr] = []
   while self.peek() != None &&
         self.peek() != Some('|') &&
         self.peek() != Some(')') {
     let atom = self.atom(depth)
     let mut min = 0
-    let mut max : Int? = None
+    let mut max : Int32? = None
     let mut repeated = true
     if self.take('?') {
       max = Some(1)
@@ -214,7 +214,7 @@ fn Parser::sequence(self : Parser, depth : Int) -> Expr raise ParseError {
 }
 
 ///|
-fn Parser::number(self : Parser) -> Int raise ParseError {
+fn Parser::number(self : Parser) -> Int32 raise ParseError {
   let begin = self.pos
   let mut value = 0
   while self.peek() is Some(c) && c >= '0' && c <= '9' {
@@ -234,7 +234,7 @@ fn Parser::number(self : Parser) -> Int raise ParseError {
 }
 
 ///|
-fn Parser::atom(self : Parser, depth : Int) -> Expr raise ParseError {
+fn Parser::atom(self : Parser, depth : Int32) -> Expr raise ParseError {
   let c = self.chars[self.pos]
   self.pos += 1
   match c {
@@ -371,7 +371,7 @@ fn Parser::class_item(self : Parser) -> CharSet raise ParseError {
 // Opening [ was consumed. Subtraction must be the final member, and can nest.
 fn Parser::character_class(
   self : Parser,
-  depth : Int,
+  depth : Int32,
 ) -> CharSet raise ParseError {
   if depth > 256 {
     raise Invalid("Character class nesting exceeds resource limit 256")
@@ -449,7 +449,7 @@ fn valid_category(name : String) -> Bool {
 }
 
 ///|
-fn category(cp : Int) -> String {
+fn category(cp : Int32) -> String {
   let mut lo = 0
   let mut hi = category_ranges.length()
   while lo < hi {
@@ -467,7 +467,7 @@ fn category(cp : Int) -> String {
 }
 
 ///|
-fn same_case(a : Int, b : Int) -> Bool {
+fn same_case(a : Int32, b : Int32) -> Bool {
   a == b ||
   (match case_variants.get(a) {
     Some(xs) => xs.contains(b)
@@ -476,7 +476,7 @@ fn same_case(a : Int, b : Int) -> Bool {
 }
 
 ///|
-fn xml_name_start(cp : Int) -> Bool {
+fn xml_name_start(cp : Int32) -> Bool {
   cp == 58 ||
   cp == 95 ||
   (cp >= 65 && cp <= 90) ||
@@ -496,7 +496,7 @@ fn xml_name_start(cp : Int) -> Bool {
 }
 
 ///|
-fn CharSet::accepts(self : CharSet, cp : Int, insensitive : Bool) -> Bool {
+fn CharSet::accepts(self : CharSet, cp : Int32, insensitive : Bool) -> Bool {
   match self {
     Range(a, b) =>
       (cp >= a && cp <= b) ||
@@ -533,15 +533,15 @@ fn CharSet::accepts(self : CharSet, cp : Int, insensitive : Bool) -> Bool {
 ///|
 priv enum Work {
   Eval(Expr)
-  CaptureEnd(Int, Int)
-  Again(Expr, Int, Int?, Bool, Int, Int)
+  CaptureEnd(Int32, Int32)
+  Again(Expr, Int32, Int32?, Bool, Int32, Int32)
 }
 
 ///|
 priv struct State {
-  mut pos : Int
+  mut pos : Int32
   work : Array[Work]
-  captures : Array[(Int, Int)]
+  captures : Array[(Int32, Int32)]
 }
 
 ///|

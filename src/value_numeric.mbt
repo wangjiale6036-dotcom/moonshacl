@@ -18,7 +18,7 @@ fn valid_float_lexical(s : String) -> Bool {
 ///|
 priv struct DecimalValue {
   coefficient : BigInt
-  scale : Int
+  scale : Int32
 }
 
 ///|
@@ -35,12 +35,12 @@ fn parse_decimal(s : String) -> DecimalValue? {
 }
 
 ///|
-fn decimal_power(n : Int) -> BigInt {
+fn decimal_power(n : Int32) -> BigInt {
   BigInt::from_int(10).pow(BigInt::from_int(n))
 }
 
 ///|
-fn compare_decimal(a : DecimalValue, b : DecimalValue) -> Int {
+fn compare_decimal(a : DecimalValue, b : DecimalValue) -> Int32 {
   let scale = if a.scale > b.scale { a.scale } else { b.scale }
   let left = a.coefficient * decimal_power(scale - a.scale)
   let right = b.coefficient * decimal_power(scale - b.scale)
@@ -48,7 +48,7 @@ fn compare_decimal(a : DecimalValue, b : DecimalValue) -> Int {
 }
 
 ///|
-fn scalar_sign(n : Int) -> Int {
+fn scalar_sign(n : Int32) -> Int32 {
   if n < 0 {
     -1
   } else if n > 0 {
@@ -165,7 +165,7 @@ fn binary_number(s : String, single : Bool) -> Double {
   let biased = if mantissa < hidden { 0 } else { e - min_exponent + 1 }
   let fraction = if biased == 0 { mantissa } else { mantissa - hidden }
   if single {
-    let sign : UInt = if negative { 0x80000000U } else { 0U }
+    let sign : UInt32 = if negative { 0x80000000U } else { 0U }
     let bits = sign | (biased.reinterpret_as_uint() << 23) | fraction.to_uint()
     Float::reinterpret_from_uint(bits).to_double()
   } else {
@@ -175,7 +175,7 @@ fn binary_number(s : String, single : Bool) -> Double {
 }
 
 ///|
-fn compare_numeric(a : String, ad : String, b : String, bd : String) -> Int? {
+fn compare_numeric(a : String, ad : String, b : String, bd : String) -> Int32? {
   let double = ad == xsd + "double" || bd == xsd + "double"
   let floating = double || ad == xsd + "float" || bd == xsd + "float"
   if !floating {

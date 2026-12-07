@@ -1,6 +1,6 @@
 # MoonSHACL
 
-**2026-11-10 补验源码**基于 v0.4.0，包含两轮 Session 优化、浏览器交互和真实目录流程。10 月 23 日的本地测试和性能记录保存在仓库中。此次提交晚于十月验收截止日，v0.4.0 标签仍对应 10 月 16 日的公开发行。
+**v0.5.0 面向 MoonBit 1.0.0-rc1。** 使用正式发布的 MoonTTL 0.4.1 及兼容的传递依赖，包含此前的两轮 Session 优化、浏览器交互和真实目录流程。12 月 7 日修复了截止版本在 rc1 上的依赖配置错误。[错误复现和修复验收](docs/RC1-COMPATIBILITY.zh-CN.md)。
 
 补验材料包括[公开申报书](PROPOSAL.zh-CN.md)、[源码位置与复验命令](docs/AWARD-DEMO.zh-CN.md)和[验收记录](docs/VALIDATION.md)。
 
@@ -8,7 +8,7 @@
 
 **MoonBit 原生 SHACL 2017 Core 图契约与事务校验库。** 读取 RDF shapes graph，检查跨节点关系和属性路径；更新违反规则或执行失败时保留原图和缓存，报告定位节点、路径与来源 shape。
 
-0.4.0 覆盖全部 29 个 Core 组件，包括 pattern/flags、四种范围约束及 lessThan/lessThanOrEquals；原 v0.1.0 是历史受限基线。数值精度、XPath 正则、datatype、合法路径和参数、图装载及失败传播一并实现。[能力契约](docs/PROFILE.md) 明确时间上下文、资源限额与扩展边界；没有 W3C 认证或外部用户采用的声明。
+当前版本覆盖全部 29 个 Core 组件，包括 pattern/flags、四种范围约束及 lessThan/lessThanOrEquals；原 v0.1.0 是历史受限基线。数值精度、XPath 正则、datatype、合法路径和参数、图装载及失败传播一并实现。[能力契约](docs/PROFILE.md) 明确时间上下文、资源限额与扩展边界；没有 W3C 认证或外部用户采用的声明。
 
 ## 使用价值
 
@@ -36,9 +36,9 @@ npm run demo:serve
 
 ## 运行与安装
 
-[GitHub v0.4.0 发行页](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.4.0) 提供原发行的源码 zip、CLI tar.gz 和校验和，不包含本轮优化。原发行 CLI 解压后只需 Node 24，无须 MoonBit、Python 或 npm 安装；体验本轮优化须从当前工作区构建。
+[GitHub v0.5.0 发行页](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.5.0) 提供本次源码 zip、CLI tar.gz 和校验和。CLI 解压后使用 Node 24 运行，浏览器演示可从源码构建。
 
-源码构建使用 moonc 0.10.14+7d59c7ec9、Node 24；native 后端还需要 C 编译器。脚本优先使用工作区 .tools/moon，否则使用 PATH 中的 moon。
+源码构建固定 moonc/core `1.0.0-rc1+3c0520448`、moon `0.1.20261126` 和 Node 24。native 后端需要 C 编译器。官方安装步骤见[兼容说明](docs/RC1-COMPATIBILITY.zh-CN.md)。脚本优先使用显式 `MOON_HOME`，其次使用工作区 `.tools/moon-rc1`，最后使用 PATH 中的 moon。完整测试会核对编译器版本和四个依赖版本。
 
 ```sh
 node scripts/moon.mjs update
@@ -63,10 +63,10 @@ node cli.mjs validate examples/people-shapes.ttl examples/people-data.ttl --rdf
 
 ## MoonBit API
 
-模块 [wangjiale6036-dotcom/moonshacl@0.4.0](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.4.0)，另有 turtle、xpath_regex 包。消费示例见 examples/consumer。
+模块 [wangjiale6036-dotcom/moonshacl@0.5.0](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.5.0)，另有 turtle、xpath_regex 包。消费示例见 examples/consumer。
 
 ```sh
-moon add wangjiale6036-dotcom/moonshacl@0.4.0
+moon add wangjiale6036-dotcom/moonshacl@0.5.0
 ```
 
 ```moonbit

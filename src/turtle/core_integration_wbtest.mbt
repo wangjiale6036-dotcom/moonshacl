@@ -69,7 +69,7 @@ test "All added Core constraints remain equivalent across 1000 mixed edits" {
     ),
     ("start", @moonshacl.literal("not comparable")),
   ]
-  let mut state : UInt = 20261016
+  let mut state : UInt32 = 20261016
   for i in 0..<1000 {
     state = state * 1664525 + 1013904223
     let (predicate, value) = candidates[(state % 13).reinterpret_as_int()]
