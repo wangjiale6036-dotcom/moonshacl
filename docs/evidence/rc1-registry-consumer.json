@@ -1,0 +1,26 @@
+{
+  "mode": "public-registry-without-workspace-override",
+  "module": "wangjiale6036-dotcom/moonshacl@0.5.0",
+  "backends": [
+    {
+      "target": "js",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "target": "wasm-gc",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "target": "native",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "verifiedAt": "2026-12-07T02:26:35.354Z",
+  "toolchain": "1.0.0-rc1+3c0520448",
+  "publishedSourceRevision": "91d24cb9a2b823ae61f5f2e36fca6a8cdff40f73",
+  "registryArchiveSHA256": "da403397fbd3169079eaa5daeccf5d2da4f815aadf6642a16aecac55074398b1",
+  "matchesRegistryChecksum": true
+}

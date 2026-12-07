@@ -59,6 +59,8 @@ node scripts/benchmark.mjs --smoke
 
 干净克隆另通过 10 个业务案例、12 类演示分发检查、41 项真实目录检查、基准快速检查和 6 项发行隔离安装检查。Chrome 158 实际执行七组交互检查通过。四个正式依赖归档的 SHA-256 与官方索引匹配，安装后的模块清单与归档原字节一致。[机器验收记录](evidence/rc1-verification.json)
 
+v0.5.0 已发布到 Mooncakes，独立消费者从公开包库安装后在三个后端测试通过，下载归档与官方索引校验和匹配。[公开包](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.5.0) · [安装验收](evidence/rc1-registry-consumer.json)
+
 性能原始记录继续标注 10 月所用工具链和源码，rc1 快速检查验证构建及语义。完整性能数字仍以各自存档为准。
 
 本次源码与依赖修复晚于十一月截止日。验收是否接受补交由组委会确认。
