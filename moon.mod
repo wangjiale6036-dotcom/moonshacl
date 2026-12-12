@@ -1,6 +1,6 @@
 name = "wangjiale6036-dotcom/moonshacl"
 
-version = "0.7.0"
+version = "0.7.1"
 
 import {
   "thy1016/moonttl@0.4.1",

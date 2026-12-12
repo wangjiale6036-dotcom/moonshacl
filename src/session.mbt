@@ -1,7 +1,35 @@
 ///|
-struct Cached {
+priv struct CachedTask {
   reads : Array[Read]
   results : Array[ValidationResult]
+}
+
+///|
+// Both maps belong to the same committed revision. Focus arrays are immutable
+// after creation, including when shared by consecutive revisions.
+struct Cached {
+  entries : Map[(Term, Term), CachedTask]
+  focuses : Map[Term, Array[Term]]
+}
+
+///|
+fn Cached::empty() -> Cached {
+  { entries: Map([]), focuses: Map([]), }
+}
+
+///|
+// Core target enumeration has fewer dependencies than shape validation.
+// Inspect the physical edit predicates (even RDF-equal replacements may
+// change the spelling of a language literal used by targetObjectsOf).
+fn target_affected(shape : Shape, edited : Map[String, Bool]) -> Bool {
+  shape.targets.any(target => {
+    match target {
+      Node(_) => false
+      Class(_) =>
+        edited.contains(rdf + "type") || edited.contains(rdfs + "subClassOf")
+      SubjectsOf(p) | ObjectsOf(p) => edited.contains(p)
+    }
+  })
 }
 
 ///|
@@ -9,7 +37,7 @@ struct Cached {
 pub struct Session {
   priv plan : Plan
   priv mut graph : Graph
-  priv mut cache : Map[(Term, Term), Cached]
+  priv mut cache : Cached
   priv mut revision : Int64
 }
 
@@ -52,21 +80,28 @@ fn record_change(
 fn cached_validate(
   plan : Plan,
   graph : Graph,
-  cache : Map[(Term, Term), Cached],
+  cache : Cached,
   changes : Map[Read, Bool],
+  edited : Map[String, Bool],
   retain_cache~ : Bool = true,
   trace~ : Trace? = None,
-) -> (Report, Map[(Term, Term), Cached]) raise ValidationFailure {
-  let next : Map[(Term, Term), Cached] = Map([])
+) -> (Report, Cached) raise ValidationFailure {
+  let next = Cached::empty()
   let results = []
   let mut checked = 0
   let mut reused = 0
-  // Targets are always recomputed. Newly added targets and disappeared targets
-  // cannot be inferred solely from dependencies of previous focus nodes.
   for id in plan.shape_order {
-    for focus in target_nodes(plan.shapes[id], graph) {
+    let shape = plan.shapes[id]
+    let focuses = match cache.focuses.get(id) {
+      Some(old) if !target_affected(shape, edited) => old
+      _ => target_nodes(shape, graph)
+    }
+    if retain_cache {
+      next.focuses[id] = focuses
+    }
+    for focus in focuses {
       let key = (id, focus)
-      let previous = cache.get(key)
+      let previous = cache.entries.get(key)
       let (entry, from_cache) = match previous {
         Some(old) if !old.reads.any(r => changes.contains(r)) => {
           reused = reused + 1
@@ -80,7 +115,7 @@ fn cached_validate(
         }
       }
       if retain_cache {
-        next[key] = entry
+        next.entries[key] = entry
       }
       if trace is Some(t) {
         t.record(id, focus, previous, from_cache, changes)
@@ -98,7 +133,7 @@ fn cached_validate(
     }
   }
   if trace is Some(t) {
-    for (key, _) in cache {
+    for (key, _) in cache.entries {
       if !t.seen.contains(key) {
         t.tasks.push({ shape: key.0, focus: key.1, decision: LeftTarget, })
       }
@@ -113,16 +148,24 @@ pub fn Session::new(
   plan : Plan,
   graph : Graph,
 ) -> Session raise ValidationFailure {
-  let (_, cache) = cached_validate(plan, graph, Map([]), Map([]))
+  // A caller can start a new session from Inspection.candidate. Materialize
+  // once at this boundary so later previews never chain index overlays.
+  let graph = match graph.base {
+    Some(_) => Graph::from_unique(graph.triples)
+    None => graph
+  }
+  let (_, cache) = cached_validate(
+    plan,
+    graph,
+    Cached::empty(),
+    Map([]),
+    Map([]),
+  )
   { plan, graph, cache, revision: 0L, }
 }
 
 ///|
-fn Session::install(
-  self : Session,
-  graph : Graph,
-  cache : Map[(Term, Term), Cached],
-) -> Unit {
+fn Session::install(self : Session, graph : Graph, cache : Cached) -> Unit {
   self.graph = graph
   self.cache = cache
   self.revision = self.revision + 1L
@@ -135,7 +178,14 @@ pub fn Session::graph(self : Session) -> Graph {
 
 ///|
 pub fn Session::report(self : Session) -> Report raise ValidationFailure {
-  let (report, _) = cached_validate(self.plan, self.graph, self.cache, Map([]))
+  let (report, _) = cached_validate(
+    self.plan,
+    self.graph,
+    self.cache,
+    Map([]),
+    Map([]),
+    retain_cache=false,
+  )
   report
 }
 
@@ -146,14 +196,17 @@ fn Session::candidate(
   removals : Array[Triple],
   retain_cache~ : Bool = true,
   trace~ : Trace? = None,
-) -> (Graph, Report, Map[(Term, Term), Cached]) raise ValidationFailure {
+) -> (Graph, Report, Cached) raise ValidationFailure {
+  let edited : Map[String, Bool] = Map([])
   let removed : Map[Triple, Bool] = Map([])
   let added : Map[Triple, Bool] = Map([])
   for t in removals {
     removed[t] = true
+    edited[t.predicate] = true
   }
   for t in additions {
     added[t] = false
+    edited[t.predicate] = true
   }
   let triples = []
   let changes : Map[Read, Bool] = Map([])
@@ -171,6 +224,7 @@ fn Session::candidate(
   // keeping their first representative only when not retained from the old
   // graph. This proves uniqueness without hashing every retained triple again.
   // The map uses the same RDF equality as Graph::new, including language case.
+  let retained = triples.length()
   for t in additions {
     if added[t] {
       continue
@@ -189,12 +243,17 @@ fn Session::candidate(
       triples.push(t)
     }
   }
-  let graph = Graph::from_unique(triples)
+  let graph = if retain_cache {
+    Graph::from_unique(triples)
+  } else {
+    self.graph.preview_index(triples, retained, removed)
+  }
   let (report, cache) = cached_validate(
     self.plan,
     graph,
     self.cache,
     changes,
+    edited,
     retain_cache~,
     trace~,
   )

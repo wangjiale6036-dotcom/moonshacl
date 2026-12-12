@@ -77,6 +77,9 @@ pub struct Graph {
   priv triples : Array[Triple]
   priv spo : Map[(Term, String), Array[Term]]
   priv pos : Map[(String, Term), Array[Term]]
+  // Preview graphs shadow complete index buckets of a single immutable base.
+  // An empty bucket hides all former values. Missing buckets read the base.
+  priv base : Graph?
 }
 
 ///|
@@ -93,7 +96,7 @@ pub fn Graph::new(triples : Array[Triple]) -> Graph {
       pos.get_or_init((t.predicate, t.object), () => []).push(t.subject)
     }
   }
-  { triples: result, spo, pos, }
+  { triples: result, spo, pos, base: None, }
 }
 
 ///|
@@ -106,7 +109,51 @@ fn Graph::from_unique(triples : Array[Triple]) -> Graph {
     spo.get_or_init((t.subject, t.predicate), () => []).push(t.object)
     pos.get_or_init((t.predicate, t.object), () => []).push(t.subject)
   }
-  { triples, spo, pos, }
+  { triples, spo, pos, base: None, }
+}
+
+///|
+// Only final additions appear after 'retained'. Filter each affected bucket
+// once even for a batch touching many objects of a single subject. A physical
+// removal + re-addition must still move that term to the end of both indexes.
+fn Graph::preview_index(
+  self : Graph,
+  triples : Array[Triple],
+  retained : Int32,
+  removed : Map[Triple, Bool],
+) -> Graph {
+  let spo : Map[(Term, String), Array[Term]] = Map([])
+  let pos : Map[(String, Term), Array[Term]] = Map([])
+  for (t, _) in removed {
+    let s = t.subject
+    let p = t.predicate
+    let o = t.object
+    spo.get_or_init((s, p), () => {
+      self.spo
+      .get_or_default((s, p), [])
+      .filter(node => {
+        !removed.contains({ subject: s, predicate: p, object: node, })
+      })
+    })
+    |> ignore
+    pos.get_or_init((p, o), () => {
+      self.pos
+      .get_or_default((p, o), [])
+      .filter(node => {
+        !removed.contains({ subject: node, predicate: p, object: o, })
+      })
+    })
+    |> ignore
+  }
+  for i in retained..<triples.length() {
+    let t = triples[i]
+    let s = t.subject
+    let p = t.predicate
+    let o = t.object
+    spo.get_or_init((s, p), () => self.objects(s, p)).push(o)
+    pos.get_or_init((p, o), () => self.subjects(p, o)).push(s)
+  }
+  { triples, spo, pos, base: Some(self), }
 }
 
 ///|
@@ -147,7 +194,15 @@ pub fn Graph::objects(
   subject : Term,
   predicate : String,
 ) -> Array[Term] {
-  self.spo.get_or_default((subject, predicate), []).copy()
+  match self.spo.get((subject, predicate)) {
+    Some(values) => values.copy()
+    None =>
+      match self.base {
+        Some(parent) =>
+          parent.spo.get_or_default((subject, predicate), []).copy()
+        None => []
+      }
+  }
 }
 
 ///|
@@ -156,7 +211,15 @@ pub fn Graph::subjects(
   predicate : String,
   object : Term,
 ) -> Array[Term] {
-  self.pos.get_or_default((predicate, object), []).copy()
+  match self.pos.get((predicate, object)) {
+    Some(values) => values.copy()
+    None =>
+      match self.base {
+        Some(parent) =>
+          parent.pos.get_or_default((predicate, object), []).copy()
+        None => []
+      }
+  }
 }
 
 ///|

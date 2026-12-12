@@ -43,7 +43,7 @@ fn Trace::record(
   self : Trace,
   shape : Term,
   focus : Term,
-  previous : Cached?,
+  previous : CachedTask?,
   reused : Bool,
   changed : Map[Read, Bool],
 ) -> Unit {

@@ -105,11 +105,22 @@ fn target_nodes(shape : Shape, graph : Graph) -> Array[Term] {
     match target {
       Node(node) => all.push(node)
       Class(class) =>
-        for (key, _) in graph.pos {
-          if key.0 == rdf + "type" {
-            for node in graph.subjects(key.0, key.1) {
-              if is_instance(reader, node, class) {
-                all.push(node)
+        if graph.base is Some(_) {
+          // The preview's POS only contains shadowed buckets. Its triple
+          // sequence, in contrast, includes additions and all retained types.
+          let ty = rdf + "type"
+          for t in graph.triples {
+            if t.predicate == ty && is_instance(reader, t.subject, class) {
+              all.push(t.subject)
+            }
+          }
+        } else {
+          for (key, _) in graph.pos {
+            if key.0 == rdf + "type" {
+              for node in graph.subjects(key.0, key.1) {
+                if is_instance(reader, node, class) {
+                  all.push(node)
+                }
               }
             }
           }
