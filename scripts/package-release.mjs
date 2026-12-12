@@ -15,18 +15,18 @@ function run(command,args) {
   return result.stdout.trim();
 }
 assert.equal(run('git',['status','--porcelain','--untracked-files=normal']),'','Commit all release inputs before packaging');
-run(process.execPath,['scripts/build.mjs']);
+run(process.execPath,['scripts/build-demo.mjs']);
 const out=path.resolve('artifacts/release');
 fs.mkdirSync(out,{recursive:true});
 const staging=fs.mkdtempSync(path.join(out,'staging-'));
 const name=`moonshacl-${version}-cli`;
 const bundle=path.join(staging,name);
 fs.mkdirSync(bundle);
-for(const entry of ['cli.mjs','dist','examples','fixtures','licenses','LICENSE','NOTICE','THIRD_PARTY.md','README.md','docs']) {
+for(const entry of ['cli.mjs','dist/moonshacl.mjs','dist/demo','scripts/serve-demo.mjs','examples','fixtures','licenses','LICENSE','NOTICE','THIRD_PARTY.md','README.md','PROPOSAL.zh-CN.md','docs']) {
   fs.cpSync(entry,path.join(bundle,entry),{recursive:true,filter:src=>!src.split(path.sep).some(p=>['_build','.mooncakes'].includes(p))});
 }
 fs.writeFileSync(path.join(bundle,'package.json'),JSON.stringify({name:'moonshacl-cli',version,private:true,type:'module'},null,2)+'\n');
-fs.writeFileSync(path.join(bundle,'RUN.md'),'# MoonSHACL '+version+' CLI\n\nRequires Node.js 24+. No npm installation or MoonBit compiler is needed.\n\n```sh\nnode cli.mjs --version\nnode cli.mjs validate examples/people-shapes.ttl examples/people-data.ttl\nnode cli.mjs validate fixtures/dcat-ap-3.0.0.ttl examples/dcat-data.ttl\n```\n\nSee README.md and docs/PROFILE.md for commands and limitations.\n');
+fs.writeFileSync(path.join(bundle,'RUN.md'),'# MoonSHACL '+version+' CLI 与浏览器演示\n\n在解压目录使用 Node.js 24，离线运行，无需安装 npm 依赖或 MoonBit。最后一条命令启动本地演示，打开终端显示的地址即可。\n\n```sh\nnode cli.mjs --version\nnode examples/review.mjs\nnode cli.mjs validate fixtures/dcat-ap-3.0.0.ttl examples/dcat-data.ttl\nnode scripts/serve-demo.mjs\n```\n\n完整构建与独立引擎测试请使用同版本源码包，见 docs/ACCEPTANCE.zh-CN.md。\n');
 const bundled=path.join(bundle,'licenses','runtime');fs.mkdirSync(bundled,{recursive:true});
 function copyLicenses(dir,label) {
   if(!fs.existsSync(dir)) return;

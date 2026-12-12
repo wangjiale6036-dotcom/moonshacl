@@ -1,5 +1,6 @@
 ///|
 /// JSON is a transport boundary. All graph/shape/transaction logic runs in MoonBit.
+#export_name("request")
 pub fn request(input : String) -> String {
   request_checked(input) catch {
     @moonshacl.ValidationFailure(message) =>
@@ -35,7 +36,7 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
     }
   }
   let operation = get("operation", "validate")
-  if !["audit", "validate", "update"].contains(operation) {
+  if !["audit", "validate", "preview", "update"].contains(operation) {
     return error("request-error", "Unknown operation")
   }
   let required = if operation == "audit" {
@@ -196,9 +197,20 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
   }
   let session = @moonshacl.Session::new(plan, data)
   let before = session.report()
-  let update = session.apply(additions.triples(), removals.triples())
+  let preview = operation == "preview"
+  let update = if preview {
+    session.explain(additions.triples(), removals.triples())
+  } else {
+    session.apply_explained(additions.triples(), removals.triples())
+  }
   let response : Json = {
-    "status": "updated",
+    "status": if preview {
+      "previewed"
+    } else {
+      "updated"
+    },
+    "impact": update.impact_json(),
+    "candidateRdf": update.candidate.to_ntriples(),
     "diagnostics": Json::array(plan.diagnostics().map(p => p.to_json())),
     "committed": update.committed,
     "before": before.to_json(),

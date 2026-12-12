@@ -45,6 +45,7 @@ fn make_candidate_hashed(
 }
 
 ///|
+#export_name("prepare")
 pub fn prepare(people : Int32, sharing : Int32, changes : Int32) -> Fixture {
   prepare_checked(people, sharing, changes) catch {
     _ => abort("Benchmark fixture validation failed")
@@ -128,6 +129,7 @@ fn prepare_checked(
 ///|
 /// The timed boundary returns a small checksum and does not serialize reports.
 /// All repeated preview/apply calls retain the SAME session and its cache.
+#export_name("measure")
 pub fn measure(f : Fixture, operation : Int32) -> Int32 {
   measure_checked(f, operation) catch {
     _ => abort("Benchmark operation validation failed")
@@ -204,6 +206,7 @@ fn same_report(a : @moonshacl.Report, b : @moonshacl.Report) -> Bool {
 }
 
 ///|
+#export_name("verify")
 pub fn verify(f : Fixture) -> String {
   verify_checked(f) catch {
     _ => abort("Benchmark correctness verification failed")
@@ -282,6 +285,7 @@ fn verify_checked(f : Fixture) -> String raise @moonshacl.ValidationFailure {
 }
 
 ///|
+#export_name("metadata")
 pub fn metadata(f : Fixture) -> String {
   let json : Json = {
     "people": f.people,

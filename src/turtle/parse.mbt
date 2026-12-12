@@ -205,6 +205,9 @@ fn term(
       }
       let mut end = width
       while end < text.length() {
+        if width == 1 && (text[end] == 0x0A || text[end] == 0x0D) {
+          return Err("Raw line break in a short Turtle string")
+        }
         if text[end] == quote &&
           (
             width == 1 ||

@@ -45,6 +45,39 @@ check(run({...rootCycle,resources:{...rootCycle.resources,'urn:root':rootText}})
 check(run({...rootCycle,resources:{...rootCycle.resources,'urn:root':''}}).status,'resource-error');
 const deepShapes=`<urn:level0> <${sh}targetNode> <urn:focus> . `+Array.from({length:1024},(_,i)=>`<urn:level${i}> <${sh}node> <urn:level${i+1}> .`).join('\n');
 check(run({shapes:deepShapes,data:''}).status,'validation-failure');
+const link = `<urn:doc> <${sh}shapesGraph> <urn:a> .`;
+const delta = {shapes:'',data:'',additions:link,removals:''};
+for (const operation of ['preview','update']) {
+  for (const input of [delta, {...delta,resources}, {...delta,data:link,additions:'',removals:link,resources}]) {
+    const failure=run({...input,operation});
+    check(failure.status,'validation-failure');
+    check('report' in failure || 'committed' in failure,false);
+  }
+}
+const same=run({...delta,data:link,removals:link,resources,operation:'preview'});
+check(same.report.results.length,1);
+check(same.impact.removals,[]);
+check(same.impact.additions,[]);
+check(run({operation:'preview',shapes:'',data:'',additions:''}).status,'request-error');
+check(run({...delta,operation:'preview',additions:'<urn:s> <urn:p> [] .'}).status,'request-error');
+const read = f => fs.readFileSync('examples/'+f+'.ttl','utf8');
+const proposal = {shapes:read('people-shapes'), data:read('people-data'), additions:read('add-shared-name'), removals:read('remove-shared-name')};
+const preview = run({...proposal,operation:'preview'});
+const applied = run({...proposal,operation:'update'});
+check(preview.status,'previewed');
+check(preview.committed,false);
+check(preview.report.conforms,true);
+check(preview.graphRdf,run({operation:'audit',shapes:'',data:proposal.data}).dataRdf);
+check(preview.candidateRdf,applied.graphRdf);
+check(preview.impact,applied.impact);
+check(preview.report,applied.report);
+check(preview.impact.tasks.map(t=>t.decision).sort(),['rechecked','rechecked','reused']);
+check(preview.impact.tasks.filter(t=>t.decision==='rechecked').every(t=>t.changedReads.length===1 &&
+  t.changedReads[0].subject.value==='https://example.org/acme' && t.changedReads[0].predicate==='https://example.org/name'),true);
+const failed = run({...proposal,operation:'preview',additions:''});
+check(failed.report.conforms,false);
+check(failed.report.results,run({shapes:proposal.shapes,data:failed.candidateRdf}).report.results);
+check(failed.graphRdf,preview.graphRdf);
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/bridge-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} JSON bridge boundary checks passed.`);

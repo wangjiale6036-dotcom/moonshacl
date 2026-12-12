@@ -16,7 +16,9 @@ assert.equal(oracle.comparisonCounts.unexpectedFailures,0);
 const revision=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8'});
 // git archive expands SOURCE_REVISION; a source zip also supports npm test.
 const archived=fs.existsSync('SOURCE_REVISION')?fs.readFileSync('SOURCE_REVISION','utf8').trim():'';
-const sourceRevision=/^[a-f0-9]{40}$/.test(archived)?archived:revision.status===0?revision.stdout.trim():null;
+const status=spawnSync('git',['status','--porcelain','--untracked-files=normal'],{encoding:'utf8'});
+const clean=revision.status===0 && status.status===0 && status.stdout.trim()==='';
+const sourceRevision=/^[a-f0-9]{40}$/.test(archived)?archived:clean?revision.stdout.trim():null;
 const source=read('artifacts/source-audit.json');
 const scenarios=read('artifacts/scenarios/summary.json');
 const consumer=read('artifacts/consumer-source.json');

@@ -74,9 +74,9 @@ pub extend Triple with @debug.Debug::{to_repr}
 ///|
 /// Graphs use RDF set semantics: duplicate triples never count twice.
 pub struct Graph {
-  triples : Array[Triple]
-  spo : Map[(Term, String), Array[Term]]
-  pos : Map[(String, Term), Array[Term]]
+  priv triples : Array[Triple]
+  priv spo : Map[(Term, String), Array[Term]]
+  priv pos : Map[(String, Term), Array[Term]]
 }
 
 ///|
@@ -242,8 +242,8 @@ pub(all) suberror ValidationFailure {
 
 ///|
 /// Read dependencies include absence queries, preventing stale minCount/closed results.
-#derive(Eq, Hash)
-priv enum Read {
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum Read {
   Objects(Term, String)
   Subjects(String, Term)
   Outgoing(Term)

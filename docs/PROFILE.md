@@ -1,4 +1,4 @@
-# MoonSHACL 0.4.0 能力契约
+# MoonSHACL 0.6.0 能力契约
 
 实现基线为 [SHACL 2017 Recommendation Part A](https://www.w3.org/TR/2017/REC-shacl-20170720/)，覆盖全部 29 个 Core 约束组件及 targets、路径、验证报告和失败传播。v0.1.0 受限实现保留在历史 tag；本版不再排除 pattern、范围或排序组件。证据见 [VALIDATION.md](VALIDATION.md)，使用官方测试不代表 W3C 认证。
 
@@ -63,5 +63,11 @@ Graph::new 是低层 RDF 构造接口，调用者负责合法绝对 IRI、主语
 compile 返回 Result[Plan, Array[Problem]]。Plan::validate、Session::new/report/preview/apply 可抛出 ValidationFailure；validate_node 保持 Result 返回。本版调用方需要传播或捕获异常。输入/编译失败、执行失败与 conforms=false 是不同状态，不以执行失败出具符合结论。
 
 Session 允许初始不合格图。preview 不改变状态；apply 先删除再添加，校验最终候选图，仅在 conforms=true 时替换图和缓存。规则违反或执行失败均保留原图与缓存。缓存追踪实际读取，包含零值读取；targets 每次重算。报告数组和路径为防御性副本。
+
+v0.6.0 将 Graph、Plan 和 Session 的内部字段设为私有。直接读取或修改原始数组和映射的调用方需要改用 `triples()`、`objects()`、`subjects()`、`diagnostics()`、`graph()` 和 `report()`。旧版公开方法保持可用。
+
+同一 Session 固定使用原先编译的规则。提案若实际增加或移除 `sh:shapesGraph` 三元组，所有预检和提交方法均抛出 ValidationFailure。相同链接删后重加、删除不存在的链接等净变化为零的操作仍可校验。切换规则时，用候选图重新执行 `load_shapes`、`compile` 和 `validate`，确认符合后再启动新会话。此处是本库的事务约定，[SHACL 2017 §3.3](https://www.w3.org/TR/2017/REC-shacl-20170720/#shapesGraph) 定义了链接语义。
+
+`Session::explain` 仅预检，`Session::apply_explained` 在同一次求值中记录决策并按校验结果决定提交。两者返回 Inspection，包含候选图、报告、提交标志、按 RDF 集合计算的净增删和根任务变化。entered 与 rechecked 计入 checked，reused 计入 reused，left 不再参与本次校验。changedReads 记录上一次校验实际读过且发生变化的对象、反向主语或出边查询。依赖失效可以触发成功复验，不能据此认定约束违反。普通 preview/apply 无需生成任务列表。详见[验收案例](ACCEPTANCE.zh-CN.md)。
 
 CLI 文本 delta 仅使用 IRI 主语及 IRI/字面量宾语；空白节点更新需 Graph API 精确身份。Session 是单进程内存对象，没有持久化或并发隔离。更新仍重建候选图和索引，未宣称性能优于成熟引擎。

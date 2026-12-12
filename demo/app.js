@@ -17,7 +17,7 @@ function config() { return dataBundle?.[scenario]; }
 function setBusy(value) {
   busy = value;
   const unavailable = !ready || !config();
-  for (const id of ['remove-button','repair-button','company-name','reset-button']) $(id).disabled = value || unavailable;
+  for (const id of ['remove-button','preview-button','repair-button','company-name','reset-button']) $(id).disabled = value || unavailable;
   $('export-graph').disabled = value || !currentGraph;
   $('export-report').disabled = value || !lastResponse;
   for (const tab of document.querySelectorAll('.workspace-tab')) tab.disabled = value;
@@ -51,12 +51,6 @@ async function normalize(data) {
   return assertResponse(await rpc({operation:'audit', shapes:'', data}), 'supported').dataRdf;
 }
 function canonicalLines(text) { return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
-function proposedGraph(before, additions, removals) {
-  const graph = new Set(canonicalLines(before));
-  for (const line of canonicalLines(removals)) graph.delete(line);
-  for (const line of canonicalLines(additions)) graph.add(line);
-  return [...graph].join('\n') + '\n';
-}
 function decodeLiteral(value) {
   return value.replace(/\\U([a-fA-F0-9]{8})|\\u([a-fA-F0-9]{4})|\\([tbnrf"'\\])/g, (_, wide, narrow, char) => {
     if (wide || narrow) return String.fromCodePoint(parseInt(wide || narrow,16));
@@ -168,9 +162,35 @@ function renderGraph() {
   if (!lastResponse?.report) return;
   const rejected = lastResponse.status==='updated' && !lastResponse.committed;
   const affected = focusNodes().size;
-  if (rejected) $('graph-caption').textContent = graphView==='proposal' ? `这是未提交的提案视图。引擎报告 ${affected} 个关注节点违反约束；可切换到已保存图核对原数据。` : `预检已拒绝本次更新。这里展示引擎返回的已保存图，原数据保留；高亮的是拒绝报告中的关联节点。`;
+  if (lastResponse.status==='previewed') $('graph-caption').textContent = graphView==='proposal' ? '正在查看预检的候选图。切回已保存图可对照修改，导出仍使用原图。' : '这是预检前的已保存图，预检不会改变它。';
+  else if (rejected) $('graph-caption').textContent = graphView==='proposal' ? `这是未提交的提案视图。引擎报告 ${affected} 个关注节点违反约束；可切换到已保存图核对原数据。` : `预检已拒绝本次更新。这里展示引擎返回的已保存图，原数据保留；高亮的是拒绝报告中的关联节点。`;
   else if (lastResponse.status==='updated') $('graph-caption').textContent = '更新通过预检并已提交。当前图来自引擎的 graphRdf 返回值，可导出后再次校验。';
   else $('graph-caption').textContent = lastResponse.report.conforms ? (scenario==='people'?'初始图符合规则。试着删除共享公司名称，观察 Alice、Bob 与 Carol 的校验结果。':'当前快照通过本演示的应用规则。尝试删除分发的访问地址，观察预检如何阻止不完整数据进入目录。') : '当前数据未通过所选规则；下方列出了实际校验结果。';
+}
+function renderImpact(impact) {
+  const panel = $('impact');
+  panel.hidden = !impact;
+  $('impact-tasks').replaceChildren();
+  if (!impact) return;
+  $('impact-net').textContent = `净变化　+ ${impact.additions.length}　− ${impact.removals.length}`;
+  const labels = {entered:'新增目标', left:'退出目标', rechecked:'重新校验', reused:'复用结果'};
+  for (const task of impact.tasks) {
+    const row = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = `${labels[task.decision]} · ${short(task.focusNode.value)}`;
+    const detail = document.createElement('span');
+    const reads = task.changedReads.map(read => {
+      if (read.read === 'outgoing') return `${short(read.subject.value)} 的出边`;
+      if (read.read === 'subjects') return `反向读取 ${short(read.predicate)} → ${short(read.object.value)}`;
+      return `${short(read.subject.value)} → ${short(read.predicate)}`;
+    });
+    detail.textContent = reads.length ? '读取发生变化　' + reads.join('、') :
+      ({entered:'首次校验该目标',left:'已离开目标集，本次无需校验',reused:'上次校验的读取依赖均未变化'})[task.decision];
+    const shape = document.createElement('small');
+    shape.textContent = '根规则　' + short(task.rootShape.value);
+    row.append(title, detail, shape);
+    $('impact-tasks').append(row);
+  }
 }
 function renderReport(response) {
   lastResponse = response;
@@ -188,12 +208,23 @@ function renderReport(response) {
   $('report-results').innerHTML = report.results.map((result,index) => `<article class="report-card"><div class="report-card-head"><strong>${escapeHtml(short(result.focusNode?.value))}</strong><span>${escapeHtml(tail(result.resultSeverity?.value) || '结果')} ${index+1}</span></div><dl><dt>路径</dt><dd><code>${escapeHtml(pathLabel(result.resultPath))}</code></dd><dt>约束</dt><dd>${escapeHtml(short(result.sourceConstraintComponent))}</dd><dt>形状</dt><dd>${escapeHtml(short(result.sourceShape?.value))}</dd></dl>${result.resultMessage?.length?`<p class="result-message">${escapeHtml(result.resultMessage.map(m=>m.value).join(' · '))}</p>`:''}</article>`).join('');
   $('raw-json').textContent = JSON.stringify(response,null,2);
   $('session-tag').textContent = isUpdate ? (rejected?'提案已拒绝':'更新已保存') : '初始会话';
+  if (response.status === 'previewed') {
+    $('result-eyebrow').textContent = 'PREVIEW ONLY';
+    $('result-title').textContent = okay ? '预检通过，尚未提交' : '预检未通过，原图保留';
+    $('result-description').textContent = `候选图有 ${report.results.length} 项校验结果。提交时会按当前输入重新校验。`;
+    $('session-tag').textContent = '仅预检';
+  }
+  renderImpact(response.impact);
   renderGraph();
   announce($('result-title').textContent + '。' + $('result-description').textContent);
 }
 function displayError(error) {
   const message = error instanceof Error ? error.message : String(error);
   lastResponse = null;
+  hasProposal = false;
+  graphView = 'current';
+  renderImpact(null);
+  if (currentGraph) renderGraph();
   $('load-error').hidden = false;
   $('load-error').textContent = '执行失败：' + message;
   $('result-panel').className = 'result-panel error';
@@ -286,7 +317,7 @@ async function loadScenario(reset = false) {
   } catch (error) { displayError(error); }
   finally { $('graph-loading').hidden = true; setBusy(false); }
 }
-async function applyUpdate(repair) {
+async function applyUpdate(repair, preview = false) {
   if (busy || !ready) return;
   const cfg = config();
   let additions = '', removals = cfg.removals;
@@ -310,19 +341,17 @@ async function applyUpdate(repair) {
   }
   showBusy(repair?'正在预检原子替换':'正在预检删除操作');
   try {
-    const [normalizedAdd, normalizedRemove] = await Promise.all([normalize(additions),normalize(removals)]);
-    const candidate = proposedGraph(currentGraph,normalizedAdd,normalizedRemove);
-    const response = assertResponse(await rpc({operation:'update',shapes:cfg.shapes,data:currentGraph,additions,removals}), 'updated');
-    if (typeof response.graphRdf !== 'string') throw new Error('更新响应缺少已保存图。');
+    const response = assertResponse(await rpc({operation:preview?'preview':'update',shapes:cfg.shapes,data:currentGraph,additions,removals}), preview?'previewed':'updated');
+    if (typeof response.graphRdf !== 'string' || typeof response.candidateRdf !== 'string') throw new Error('更新响应缺少已保存图或候选图。');
     currentGraph = response.graphRdf;
-    proposalGraph = candidate;
+    proposalGraph = response.candidateRdf;
     lastDelta = {additions,removals};
     hasProposal = true;
     graphView = response.committed?'current':'proposal';
     $('delta-removals').textContent = removals || '（无）';
     $('delta-additions').textContent = additions || '（无）';
     renderReport(response);
-    addLog((repair?'原子替换':'删除操作') + (response.committed?'已提交':'被拒绝') + `；${response.report.results.length} 项结果`,response.committed?'success':'rejected');
+    addLog((preview?'仅预检，未提交':(repair?'原子替换':'删除操作') + (response.committed?'已提交':'被拒绝')) + ` · ${response.report.results.length} 项结果`,response.report.conforms?'success':'rejected');
   } catch (error) { displayError(error); }
   finally { setBusy(false); }
 }
@@ -353,6 +382,7 @@ for (const tab of document.querySelectorAll('.workspace-tab')) {
   });
 }
 $('remove-button').addEventListener('click',()=>applyUpdate(false));
+$('preview-button').addEventListener('click',()=>applyUpdate(true,true));
 $('repair-button').addEventListener('click',()=>applyUpdate(true));
 $('reset-button').addEventListener('click',()=>loadScenario(true));
 $('company-name').addEventListener('input',()=> $('company-name').setCustomValidity(''));

@@ -28,6 +28,8 @@ Turtle 适配调用其 `gen_trig`、`gen_nquads` public API。适配层保留了
 
 ## 仅用于测试的 JavaScript 依赖
 
+`playwright-core@1.56.1`（Apache-2.0）用于驱动已安装的 Chrome，核验浏览器交互和导出文件。发行包不包含浏览器或 Playwright。
+
 `n3@1.26.0`（MIT）、`rdf-validate-shacl@0.6.5`（MIT）、`shacl-engine@1.1.0`（MIT）、`@rdfjs/data-model@2.1.1`（MIT）。具体安装版本及传递依赖固定在 `package-lock.json`，许可证位于各安装包。它们用于独立解析/语义对照，不进入产品的原生规则逻辑。Node CLI 本身只使用内置文件和进程功能。
 
 ## Unicode 数据和 XPath 正则测试

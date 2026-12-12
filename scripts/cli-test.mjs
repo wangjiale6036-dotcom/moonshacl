@@ -1,6 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {Parser} from 'n3';
+fs.mkdirSync('artifacts',{recursive:true});
+const tmp=fs.mkdtempSync('artifacts/cli-');
+fs.writeFileSync(tmp+'/invalid.ttl',Buffer.concat([Buffer.from('<urn:x> <urn:p> "'),Buffer.from([0xff]),Buffer.from('" .')]));
+fs.writeFileSync(tmp+'/many.ttl',Array.from({length:4500},(_,i)=>`<urn:row:${i}> <urn:p> "内容 #${i}" .`).join('\n'));
 const cases = [
   [0,['audit','examples/people-shapes.ttl']],
   [0,['validate','examples/people-shapes.ttl','examples/people-data.ttl']],
@@ -19,11 +24,36 @@ const cases = [
   [2,['validate','examples/imports/root.ttl','examples/imports/data.ttl']],
   [2,['audit','examples/people-shapes.ttl','--timezone-minutes','841']],
   [0,['audit','examples/people-shapes.ttl','--timezone-minutes','-480']],
+  [2,['audit','examples/people-shapes.ttl','--timezone-minutes','0x10']],
+  [2,['audit','examples/people-shapes.ttl','--timezone-minutes','1e2']],
+  [2,['validate','examples/empty.ttl',tmp+'/invalid.ttl']],
+  [0,['preview','examples/people-shapes.ttl','examples/people-data.ttl','examples/add-shared-name.ttl','examples/remove-shared-name.ttl']],
+  [1,['preview','examples/people-shapes.ttl','examples/people-data.ttl','examples/empty.ttl','examples/remove-shared-name.ttl']],
+  [1,['preview','examples/people-shapes.ttl','examples/people-data.ttl','examples/empty.ttl','examples/remove-shared-name.ttl','--rdf']],
+  [0,['update','examples/empty.ttl',tmp+'/many.ttl','examples/empty.ttl','examples/empty.ttl']],
 ];
 for (const [expected,args] of cases) {
-  const r=spawnSync(process.execPath,['cli.mjs',...args],{encoding:'utf8'});
+  const r=spawnSync(process.execPath,['cli.mjs',...args],{encoding:'utf8',maxBuffer:8*1024*1024});
   assert.equal(r.status,expected,`${args.join(' ')}\n${r.stdout}\n${r.stderr}`);
+  if (args[0]==='preview' && args.includes('--rdf')) {
+    const quads=new Parser({format:'N-Triples'}).parse(r.stdout);
+    assert.equal(quads.filter(t=>t.predicate.value==='http://www.w3.org/ns/shacl#result').length,2);
+    continue;
+  }
   const output=JSON.parse(r.stdout||r.stderr);
+  if(args[2]===tmp+'/many.ttl') {
+    assert.equal(new Parser({format:'N-Triples'}).parse(output.graphRdf).length,4500);
+    assert.equal(output.graphRdf,output.candidateRdf);
+  }
+  if(args[2]===tmp+'/invalid.ttl') assert.match(output.message,/UTF-8/);
+  if(args[0]==='preview') {
+    assert.equal(output.status,'previewed');
+    assert.equal(output.committed,false);
+    assert.equal(output.report.conforms,expected===0);
+    assert.equal(output.graphTriples,11);
+    assert.notEqual(output.candidateRdf,output.graphRdf);
+    assert.equal(output.impact.tasks.length,3);
+  }
   if (args[0]==='update') assert.equal(output.committed,expected===0);
   if (args[0]==='update'&&expected===1&&args[1].includes('people')) {
     assert.equal(output.report.results.length,2);

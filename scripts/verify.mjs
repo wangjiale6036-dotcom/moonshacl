@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {moon,moonEnv} from './runtime.mjs';
@@ -15,10 +18,16 @@ function run(binary,args,name) {
   return text;
 }
 const toolchain=run(moon,['version','--all'],'toolchain');
-assert(toolchain.includes('moonc v1.0.0-rc1+3c0520448 '), 'Use the pinned MoonBit 1.0.0-rc1+3c0520448 toolchain (set MOON_HOME if needed).');
-console.log('Pinned MoonBit 1.0.0-rc1 toolchain verified.');
+const compiler=toolchain.match(/^moonc v(\S+)/m)?.[1];
+const home=moonEnv.MOON_HOME || path.join(os.homedir(),'.moon');
+const accepted=['1.0.0-rc1+3c0520448','1.0.0-rc2+ca74ebe6d'];
+assert(accepted.includes(compiler), `Found moonc ${compiler}. Set MOON_HOME to a verified compiler/Core pair: ${accepted.join(' or ')}. See docs/ACCEPTANCE.zh-CN.md.`);
+if(process.env.EXPECTED_MOONBIT) assert.equal(compiler,process.env.EXPECTED_MOONBIT,'Wrong compiler in matrix job');
+const core=fs.readFileSync(path.join(home,'lib/core/moon.mod'),'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+assert.equal(core,compiler,'Compiler and Core versions must match');
+console.log(`MoonBit compiler and Core ${compiler} verified.`);
 run(moon,['fmt','--check'],'fmt-check');
-run(moon,['check'],'check');
+run(moon,['check','--target','all','--deny-warn'],'check');
 const dependencyTree=JSON.parse(run(moon,['tree','--json'],'dependency-tree'));
 const dependencies=dependencyTree.modules.filter(module=>module.source.kind==='registry')
   .map(({name,version})=>({name,version})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -28,12 +37,22 @@ assert.deepEqual(dependencies,[
   {name:'moonbitlang/quickcheck',version:'0.15.1'},
   {name:'thy1016/moonttl',version:'0.4.1'},
 ], 'The rc1-compatible dependency graph has changed; review it before updating this gate.');
-for(const {name} of dependencies)assert(fs.existsSync(`.mooncakes/${name}/moon.mod`), `${name}: a supported moon.mod is required`);
+const hashes={
+  'moonbit-community/quickcheck_statemachine':'9b87a0b6a5416046200b8871f3059313a4936d7e472a3f49f94ca76e80ac34e2',
+  'moonbitlang/async':'73b146f0e16c74e7944cfc5576e23b106515888606cb785051db5d5d378f4f78',
+  'moonbitlang/quickcheck':'1a12f71effaf5302350f50a5a1f7f38dcafda1366c05697077d5cd0b7225083f',
+  'thy1016/moonttl':'48e6c14199066e8ff52ca9da66829d91030877212f7c5c67239e7a0df3f3f8bb',
+};
+for(const dep of dependencies) {
+  const bytes=fs.readFileSync(`.mooncakes/${dep.name}/moon.mod`);
+  dep.manifestSHA256=crypto.createHash('sha256').update(bytes).digest('hex');
+  assert.equal(dep.manifestSHA256,hashes[dep.name],`${dep.name}: modified registry manifest`);
+}
 console.log(run(process.execPath,['scripts/verify-fixtures.mjs'],'fixtures').trim());
 const rows=[];
 for(const target of ['js','wasm-gc','native']) {
-  run(moon,['build','--target',target],`build-${target}`);
-  const log=run(moon,['test','--target',target],`test-${target}`);
+  run(moon,['build','--target',target,'--deny-warn'],`build-${target}`);
+  const log=run(moon,['test','--target',target,'--deny-warn'],`test-${target}`);
   const conformance=JSON.parse(log.split(/\r?\n/).find(line=>line.startsWith('CONFORMANCE_JSON=')).slice('CONFORMANCE_JSON='.length));
   assert.deepEqual([conformance.passed,conformance.rejected,conformance.failed],[98,0,0]);
   assert.equal(conformance.cases.length,98);
@@ -41,6 +60,7 @@ for(const target of ['js','wasm-gc','native']) {
   const summary=log.match(/Total tests: (\d+), passed: (\d+), failed: (\d+)\./);
   assert(summary,`${target}: missing test summary`);
   assert.equal(summary[1],summary[2]);assert.equal(summary[3],'0');
+  assert(Number(summary[1])>=1761,`${target}: missing test blocks`);
   fs.writeFileSync(`${outputDir}/conformance-${target}.json`,JSON.stringify(conformance,null,2));
   if(target==='js')fs.writeFileSync(`${outputDir}/conformance.json`,JSON.stringify(conformance,null,2));
   const demo=run(moon,['run','src/demo','--target',target],`demo-${target}`);
@@ -53,7 +73,7 @@ run(process.execPath,['scripts/build.mjs'],'build-js');
 for(const name of ['bridge-test','cli-test','oracle','scenarios','consumer-test']) {
   console.log(run(process.execPath,[`scripts/${name}.mjs`],name).trim());
 }
-const versions={moon:run(moon,['version'],'moon-version').trim(),node:process.version};
+const versions={moon:run(moon,['version'],'moon-version').trim(),compiler,core,node:process.version};
 const oracle=JSON.parse(fs.readFileSync(`${outputDir}/oracle.json`,'utf8'));
 assert.equal(oracle.comparisonCounts.unexpectedFailures,0);
 assert(oracle.cases.every(c=>c.semanticExpectationPassed && c.inputGraphsIsomorphic && c.jsonRdfConsistent));

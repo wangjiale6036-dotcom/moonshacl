@@ -330,6 +330,21 @@ test "Deterministic incremental/full equivalence over mixed edits" {
     let preview = session.preview(add, remove)
     assert_eq(preview.conforms, full.conforms)
     assert_eq(fingerprint(preview), fingerprint(full))
+    let impact = session.explain(add, remove)
+    assert_eq(fingerprint(impact.report), fingerprint(full))
+    assert_eq(impact.report.checked, preview.checked)
+    assert_eq(impact.report.reused, preview.reused)
+    assert_eq(impact.candidate.triples(), @moonshacl.Graph::new(next).triples())
+    assert_eq(
+      impact.tasks.filter(t => t.decision is Reused).length(),
+      preview.reused,
+    )
+    assert_eq(
+      impact.tasks
+      .filter(t => t.decision is EnteredTarget || t.decision is Rechecked(_))
+      .length(),
+      preview.checked,
+    )
     let update = session.apply(add, remove)
     assert_eq(update.committed, full.conforms)
     assert_eq(fingerprint(update.report), fingerprint(full))

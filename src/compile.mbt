@@ -53,11 +53,11 @@ struct Shape {
 ///|
 /// Compiled shapes are reusable and isolated from caller-owned arrays.
 pub struct Plan {
-  shapes : Map[Term, Shape]
-  shape_order : Array[Term]
-  parents : Map[Term, Array[Term]]
-  diagnostics : Array[Problem]
-  implicit_timezone : Int32?
+  priv shapes : Map[Term, Shape]
+  priv shape_order : Array[Term]
+  priv parents : Map[Term, Array[Term]]
+  priv diagnostics : Array[Problem]
+  priv implicit_timezone : Int32?
 }
 
 ///|
@@ -151,7 +151,7 @@ fn Compiler::list(
   name : String,
 ) -> Array[Term] {
   let result = []
-  let seen : Array[Term] = []
+  let seen : Map[Term, Bool] = Map([])
   let mut current = head
   if self.graph.objects(Iri(rdf + "nil"), rdf + "first").length() > 0 ||
     self.graph.objects(Iri(rdf + "nil"), rdf + "rest").length() > 0 {
@@ -166,7 +166,7 @@ fn Compiler::list(
       self.error(node, sh + name, "Cyclic RDF list")
       break
     }
-    seen.push(current)
+    seen[current] = true
     let first = self.graph.objects(current, rdf + "first")
     let rest = self.graph.objects(current, rdf + "rest")
     if first.length() != 1 || rest.length() != 1 {

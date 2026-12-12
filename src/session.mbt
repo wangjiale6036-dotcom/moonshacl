@@ -7,9 +7,9 @@ struct Cached {
 ///|
 /// A session keeps validation state for one immutable compiled plan.
 pub struct Session {
-  plan : Plan
-  mut graph : Graph
-  mut cache : Map[(Term, Term), Cached]
+  priv plan : Plan
+  priv mut graph : Graph
+  priv mut cache : Map[(Term, Term), Cached]
 }
 
 ///|
@@ -29,7 +29,17 @@ fn copy_result(r : ValidationResult) -> ValidationResult {
 }
 
 ///|
-fn record_change(changes : Map[Read, Bool], triple : Triple) -> Unit {
+fn record_change(
+  changes : Map[Read, Bool],
+  triple : Triple,
+) -> Unit raise ValidationFailure {
+  // The session's compiled plan belongs to the initial rule set. Silently
+  // changing graph references could make an accepted export fail to reload.
+  if triple.predicate == sh + "shapesGraph" {
+    raise ValidationFailure(
+      "Cannot change sh:shapesGraph in a fixed-plan session. Resolve the candidate with load_shapes and recompile before starting a new session.",
+    )
+  }
   // Include absence reads as well as present values. A new or removed edge
   // invalidates each direction and any closed-shape read of its subject.
   changes[Objects(triple.subject, triple.predicate)] = true
@@ -44,6 +54,7 @@ fn cached_validate(
   cache : Map[(Term, Term), Cached],
   changes : Map[Read, Bool],
   retain_cache~ : Bool = true,
+  trace~ : Trace? = None,
 ) -> (Report, Map[(Term, Term), Cached]) raise ValidationFailure {
   let next : Map[(Term, Term), Cached] = Map([])
   let results = []
@@ -54,7 +65,8 @@ fn cached_validate(
   for id in plan.shape_order {
     for focus in target_nodes(plan.shapes[id], graph) {
       let key = (id, focus)
-      let (entry, from_cache) = match cache.get(key) {
+      let previous = cache.get(key)
+      let (entry, from_cache) = match previous {
         Some(old) if !old.reads.any(r => changes.contains(r)) => {
           reused = reused + 1
           (old, true)
@@ -69,6 +81,9 @@ fn cached_validate(
       if retain_cache {
         next[key] = entry
       }
+      if trace is Some(t) {
+        t.record(id, focus, previous, from_cache, changes)
+      }
       // A preview discards its candidate cache. Newly evaluated results already
       // own their mutable paths/messages/details, so they can escape directly.
       // Reused results always require isolation from the live session cache.
@@ -79,6 +94,13 @@ fn cached_validate(
           entry.results
         },
       )
+    }
+  }
+  if trace is Some(t) {
+    for (key, _) in cache {
+      if !t.seen.contains(key) {
+        t.tasks.push({ shape: key.0, focus: key.1, decision: LeftTarget, })
+      }
     }
   }
   ({ conforms: results.is_empty(), results, checked, reused, }, next)
@@ -111,6 +133,7 @@ fn Session::candidate(
   additions : Array[Triple],
   removals : Array[Triple],
   retain_cache~ : Bool = true,
+  trace~ : Trace? = None,
 ) -> (Graph, Report, Map[(Term, Term), Cached]) raise ValidationFailure {
   let removed : Map[Triple, Bool] = Map([])
   let added : Map[Triple, Bool] = Map([])
@@ -127,6 +150,9 @@ fn Session::candidate(
       triples.push(t)
     } else if !added.contains(t) {
       record_change(changes, t)
+      if trace is Some(log) {
+        log.removals.push(t)
+      }
     }
   }
   // Retained triples are already unique. Visit additions in input order,
@@ -143,6 +169,9 @@ fn Session::candidate(
       .contains(t.object)
     if !existed {
       record_change(changes, t)
+      if trace is Some(log) {
+        log.additions.push(t)
+      }
     }
     if !existed || removed.contains(t) {
       triples.push(t)
@@ -155,6 +184,7 @@ fn Session::candidate(
     self.cache,
     changes,
     retain_cache~,
+    trace~,
   )
   (graph, report, cache)
 }

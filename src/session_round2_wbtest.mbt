@@ -123,6 +123,17 @@ test "Round two batch candidates preserve all graph indexes over 400 mixed edits
     triples.append(additions)
     let expected = Graph::new(triples)
     assert_true(session.preview(additions, removals).conforms)
+    let inspection = session.explain(additions, removals)
+    assert_false(inspection.committed)
+    round2_assert_graph(inspection.candidate, expected, pool)
+    assert_eq(
+      inspection.removals,
+      before.triples().filter(t => !expected.triples().contains(t)),
+    )
+    assert_eq(
+      inspection.additions,
+      expected.triples().filter(t => !before.triples().contains(t)),
+    )
     round2_assert_graph(session.graph(), before_snapshot, pool)
     assert_true(session.apply(additions, removals).committed)
     round2_assert_graph(session.graph(), expected, pool)

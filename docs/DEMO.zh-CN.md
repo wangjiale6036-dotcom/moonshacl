@@ -2,7 +2,7 @@
 
 演示使用与 CLI 相同的 MoonBit 编译模块，在浏览器 Web Worker 中运行。前端只负责操作、图形呈现和导出；校验结论、受影响节点及提交状态由引擎计算。页面加载后校验不调用远程服务。
 
-按本文从 11 月 10 日的补验源码构建，会使用包含两轮 Session 优化的引擎。构建版本可通过 `build-info.json` 中的引擎哈希核对。
+v0.6.0 浏览器与 CLI 共用引擎。预检和提交均由引擎返回候选图和保存图，前端只显示数据与依赖。可在发行包里运行 `node scripts/serve-demo.mjs`，或按下面的源码步骤构建。
 
 ## 构建与本地运行
 
@@ -11,18 +11,19 @@ npm ci --ignore-scripts
 node scripts/moon.mjs update
 npm run demo:build
 npm run test:demo
+npm run test:browser
 npm run demo:serve
 ```
 
 打开终端显示的地址，默认 `http://127.0.0.1:4173`。`dist/demo/` 是完整静态站点，可放到普通静态服务器；不要直接双击 HTML，浏览器模块、fetch 和 Worker 需要 HTTP(S)。端口可用 `DEMO_PORT` 环境变量配置。
 
-构建同时收集真实数据应用与性能报告（如果存在）。要更新演示中附带的归档证据，先运行 `node scripts/real-data.mjs --record` 和 `npm run benchmark`，再运行 `npm run demo:build`。普通 `npm run test:real-data` 只将复验结果写入 `artifacts/`，不会覆盖归档证据。本地 `dist/` 属于构建产物，不作为手工维护源码。
+`npm run test:browser` 需要 Chrome，支持环境变量 `CHROME_PATH`。演示附带 10 月的归档性能数据。普通 `npm run test:real-data` 和 `npm run benchmark` 写入 `artifacts/`，保留原始测量。
 
 ## 两分钟演示顺序
 
 1. 展示初始图：Alice/Bob 共享 Acme，Carol 属于另一家公司，全部符合规则。
 2. 尝试删除共享公司名称。引擎报告 Alice/Bob 的多跳路径违反 `minCount`，更新被拒绝，当前图保留名称。
-3. 输入新公司名称，执行原子替换。删除旧名称与添加新名称在同一提案内校验，通过后提交。
+3. 输入新公司名称，点击“只预检替换”，检查导出仍为原数据。核对三条任务中的依赖变化和复用理由，然后执行原子替换。删除旧名称与添加新名称在同一提案内校验，通过后提交。
 4. 导出提交后的图，再切换公开目录数据应用，查看真实元数据的来源与应用规则。
 5. 展示公开目录错误注入、拒绝与修复过程；打开原始报告核查节点、路径、规则组件和运行状态。
 
@@ -38,4 +39,4 @@ npm run demo:serve
 - 当前交互状态只保存在内存，刷新页面重置；只有主动导出才下载文件。
 - `dist/demo/build-info.json` 记录引擎与数据的 SHA-256，可与源码构建复核。
 - `npm run test:demo` 验证分发的引擎和场景，包括成功提交后再次编辑、失败保留图和数据来源信息；浏览器交互另行验收。
-- 本轮重建分发通过 12/12 类检查，2026-10-23 真实数据流程重新记录后 41/41 通过，三后端内核各 1,756 个测试块通过，`node scripts/verify.mjs` 单次完整执行通过；详见[本轮验收](evidence/optimization-verification.json)。这些本地检查不代表线上实际访问或浏览器交互已通过。
+- [当前验收步骤](ACCEPTANCE.zh-CN.md)列出 Chrome 交互与真实目录的复验方式。[十月存档](evidence/optimization-verification.json)仅记录当时状态。

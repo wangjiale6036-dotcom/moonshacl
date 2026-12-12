@@ -30,7 +30,7 @@
 
     <section id="scenario-panel" role="tabpanel" aria-labelledby="tab-people">
       <div id="load-error" class="error-banner" role="alert" hidden></div>
-      <div id="unavailable" class="unavailable" hidden><h2>真实数据应用正在准备</h2><p>可复现的数据来源、约束与修复流程将在此展示。</p></div>
+      <div id="unavailable" class="unavailable" hidden><h2>目录快照未加载</h2><p>请确认浏览器包包含完整目录数据。</p></div>
       <div id="workspace" class="workspace">
         <section class="graph-panel" aria-labelledby="graph-title">
           <div class="panel-heading"><div><p class="eyebrow" id="graph-kicker">THE CONNECTED DATA</p><h2 id="graph-title">三个人，两家公司，一个共享名称。</h2></div><span id="triple-count" class="subtle-badge">加载中</span></div>
@@ -48,7 +48,7 @@
         <aside class="control-panel" aria-labelledby="control-title">
           <div class="control-header"><p class="eyebrow">TRY AN UPDATE</p><h2 id="control-title">让问题发生在预检里</h2></div>
           <div class="step"><div class="step-number">1</div><div><h3 id="remove-title">删除共享公司的名称</h3><p id="remove-copy">看似只改了一家公司，实际会影响哪些人？</p><button type="button" class="button button-danger" id="remove-button" disabled><span aria-hidden="true">−</span><span id="remove-button-label">尝试删除名称</span><span aria-hidden="true">↗</span></button></div></div>
-          <div class="step step-repair"><div class="step-number">2</div><div><h3 id="repair-title">在同一次更新中修复</h3><p id="repair-copy">将删除与新增组成原子更新，通过后才提交。</p><label for="company-name" id="replacement-label">新的公司名称</label><input id="company-name" name="company-name" value="Acme Limited" maxlength="160" autocomplete="off" disabled><button type="button" class="button button-primary" id="repair-button" disabled><span aria-hidden="true">✓</span><span id="repair-button-label">预检并提交替换</span><span aria-hidden="true">↗</span></button></div></div>
+          <div class="step step-repair"><div class="step-number">2</div><div><h3 id="repair-title">在同一次更新中修复</h3><p id="repair-copy">将删除与新增组成原子更新，通过后才提交。</p><label for="company-name" id="replacement-label">新的公司名称</label><input id="company-name" name="company-name" value="Acme Limited" maxlength="160" autocomplete="off" disabled><button type="button" class="button button-outline" id="preview-button" disabled>只预检替换，保留原图<span aria-hidden="true">↗</span></button><button type="button" class="button button-primary" id="repair-button" disabled><span aria-hidden="true">✓</span><span id="repair-button-label">预检并提交替换</span><span aria-hidden="true">↗</span></button></div></div>
           <div class="control-footer"><button type="button" class="text-button" id="reset-button" disabled><span aria-hidden="true">↺</span> 重置初始数据</button><span id="session-tag">初始会话</span></div>
         </aside>
       </div>
@@ -56,6 +56,10 @@
       <section id="result-panel" class="result-panel" aria-labelledby="result-title" aria-busy="true">
         <div class="result-overview"><span id="result-icon" class="result-icon" aria-hidden="true">…</span><div><p class="eyebrow" id="result-eyebrow">LIVE VALIDATION</p><h2 id="result-title">等待初始校验</h2><p id="result-description">启动后将直接校验源数据。</p></div></div>
         <div class="work-metrics"><div><strong id="checked">—</strong><span>重新校验</span></div><div><strong id="reused">—</strong><span>复用结果</span></div><p>根校验任务数<br><span>不代表耗时或加速比</span></p></div>
+        <section id="impact" class="impact" aria-labelledby="impact-title" hidden>
+          <div><h3 id="impact-title">哪些节点受影响？</h3><span id="impact-net"></span></div>
+          <ul id="impact-tasks"></ul>
+        </section>
         <div id="report-results" class="report-results"></div>
       </section>
     </section>
@@ -65,7 +69,7 @@
       <div class="evidence-grid"><div class="source-accordions"><details><summary>本次引擎响应 <span>JSON</span></summary><pre id="raw-json" tabindex="0">等待执行</pre></details><details><summary>已保存的数据图 <span>N-Triples</span></summary><pre id="raw-data" tabindex="0">等待加载</pre></details><details><summary>校验规则与原始数据 <span>Turtle</span></summary><h3>校验规则</h3><pre id="source-shapes" tabindex="0"></pre><h3>原始数据</h3><pre id="source-data" tabindex="0"></pre><div id="source-attribution"></div></details><details><summary>本次更新内容 <span>Delta</span></summary><h3>删除</h3><pre id="delta-removals" tabindex="0">暂无更新</pre><h3>新增</h3><pre id="delta-additions" tabindex="0">暂无更新</pre></details></div><div class="activity"><h3><span class="activity-dot" aria-hidden="true"></span>本次会话记录</h3><ol id="activity-log"><li class="log-empty">引擎准备就绪后开始记录。</li></ol></div></div>
     </section>
     <section class="performance" aria-labelledby="performance-title">
-      <div class="performance-heading"><div><p class="eyebrow">MEASURE THE TRADEOFF</p><h2 id="performance-title">性能有边界，测量可复现。</h2></div><div class="performance-links"><a href="./PERFORMANCE.zh-CN.md" download>完整性能报告 ↗</a><a href="./PERFORMANCE-CONFIRMATION.zh-CN.md" download>独立复测 ↗</a><a href="./performance.json" download>原始采样 JSON ↓</a></div></div>
+      <div class="performance-heading"><div><p class="eyebrow">MEASURE THE TRADEOFF</p><h2 id="performance-title">两轮优化的历史测量（10 月）</h2></div><div class="performance-links"><a href="./PERFORMANCE.zh-CN.md" download>完整性能报告 ↗</a><a href="./PERFORMANCE-CONFIRMATION.zh-CN.md" download>独立复测 ↗</a><a href="./performance.json" download>原始采样 JSON ↓</a></div></div>
       <p id="performance-summary">正在读取已保存的基准测量…</p>
       <p id="performance-round2" hidden></p>
       <p id="performance-improvements" hidden></p>

@@ -1,11 +1,12 @@
 {
   "name": "moonshacl-workspace",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/verify.mjs",
+    "acceptance": "node scripts/acceptance.mjs",
     "test:bridge": "node scripts/bridge-test.mjs",
     "test:cli": "node scripts/cli-test.mjs",
     "test:oracle": "node scripts/oracle.mjs",
@@ -13,12 +14,14 @@
     "demo:build": "node scripts/build-demo.mjs",
     "demo:serve": "node scripts/serve-demo.mjs",
     "test:demo": "node scripts/demo-test.mjs",
+    "test:browser": "node scripts/browser-test.mjs",
     "test:real-data": "node scripts/real-data.mjs",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs --output artifacts/benchmark-current.json"
   },
   "devDependencies": {
     "@rdfjs/data-model": "2.1.1",
     "n3": "1.26.0",
+    "playwright-core": "1.56.1",
     "rdf-validate-shacl": "0.6.5",
     "shacl-engine": "1.1.0"
   }

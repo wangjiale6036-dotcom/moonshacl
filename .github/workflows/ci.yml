@@ -8,12 +8,36 @@ on:
 permissions:
   contents: read
 jobs:
+  current:
+    name: Clean build with the default MoonBit installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: hustcer/setup-moonbit@v1.22
+        with:
+          version: latest
+          core-version: latest
+      - name: Build and test without the project wrapper
+        run: |
+          moon version --all
+          moon update
+          moon check --target all --deny-warn
+          for target in js wasm-gc native; do
+            moon build --target "$target" --deny-warn
+            moon test --target "$target" --deny-warn
+          done
   verify:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        compiler: ['1.0.0-rc1+3c0520448', '1.0.0-rc2+ca74ebe6d']
     runs-on: ${{ matrix.os }}
+    env:
+      EXPECTED_MOONBIT: ${{ matrix.compiler }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,24 +48,15 @@ jobs:
           python-version: '3.12'
       - uses: hustcer/setup-moonbit@v1.22
         with:
-          version: '1.0.0-rc1+3c0520448'
-          core-version: '1.0.0-rc1+3c0520448'
+          version: ${{ matrix.compiler }}
+          core-version: ${{ matrix.compiler }}
       - run: node scripts/moon.mjs update
       - run: node scripts/moon.mjs info
       - run: git diff --exit-code -- '*.mbti'
       - run: npm ci --ignore-scripts
       - run: python -m pip install -r requirements-oracle.txt
-      - run: npm test
-      - name: Verify executable Core acceptance cases
-        run: npm run test:roadmap
-      - name: Verify frozen public catalogue workflow
-        run: npm run test:real-data
-      - name: Verify browser demo distribution
-        run: |
-          npm run demo:build
-          npm run test:demo
-      - name: Smoke-check reproducible Session benchmark
-        run: node scripts/benchmark.mjs --smoke
+      - name: Verify Core, transactions, real catalogue, Chrome and Session benchmark
+        run: npm run acceptance
       - name: Verify published package in an independent consumer
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         run: node scripts/consumer-test.mjs --registry
@@ -52,9 +67,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: moonshacl-${{ matrix.os }}
+          name: moonshacl-${{ matrix.os }}-${{ matrix.compiler }}
           path: |
             audit/2026-10-10/*.json
             audit/2026-10-10/*.log
-            artifacts/
+            artifacts/*.json
+            artifacts/browser-failure.png
+            artifacts/evidence/
+            artifacts/release/*.zip
+            artifacts/release/*.tar.gz
+            artifacts/release/SHA256SUMS
+            artifacts/release/manifest.json
             _build/publish/*.zip
