@@ -1,6 +1,6 @@
 # MoonSHACL 项目申报书
 
-本次验收版本为 **v0.7.0**，沿用原申报范围。保留 SHACL 2017 Core、两轮 Session 优化、浏览器交互与真实目录数据流程。本月补齐双版本构建、逐目标预检解释，并新增分步修复、报告差异分析、目标保护、本地文件工作台，修复扩展诊断。[验收与源码对照][current] · [发行包][current-release] · [公开模块][current-package]
+本次验收版本为 **v0.7.1**，沿用原申报范围。保留 SHACL 2017 Core、两轮 Session 优化、浏览器交互与真实目录数据流程。本月补齐双版本构建、逐目标预检解释，并新增分步修复、报告差异分析、目标保护、本地文件工作台，修复扩展诊断。[验收与源码对照][current] · [发行包][current-release] · [公开模块][current-package]
 
 历史交付单独记录。10 月 23 日的两轮优化于 11 月 10 日提交到公开仓库，12 月 7 日的 [v0.5.0][rc1] 解决了十一月截止版的 rc1 兼容问题。以下按实际提交阶段说明，不把既有成果重复计为本轮新增工作。
 
@@ -48,6 +48,12 @@ pySHACL、RDF/JS、RDF4J 已有成熟能力，SHACL、事务、增量或离线�
 
 [复现问题与验收条件](https://github.com/wangjiale6036-dotcom/moonshacl/issues/1) · [分阶段提交](https://github.com/wangjiale6036-dotcom/moonshacl/pull/2) · [操作步骤与接口](docs/WORKBENCH.zh-CN.md)
 
+**v0.7.1 新增工作**　[本期增量](https://github.com/wangjiale6036-dotcom/moonshacl/compare/v0.7.0...v0.7.1) · [跨引擎审查](docs/PORTABILITY.zh-CN.md)
+
+- 调用 `Graph::portability` 或 CLI 的 `audit`，对已知跨引擎边界给出文档、节点、谓词、引擎版本和建议。原始输入和 Core 判定保持原样。
+- v0.7.1 预检为受编辑影响的 SPO、POS 索引项建立独立副本，其余索引只读共享。目标谓词可能改变时重算对应列表。提交仍完整构建索引，预检结果不能改写已保存图。5,000 人全部受影响时重新校验 5,000 人，复用结果为零。在最终功能提交的同轮测量中，预检中位数 55.28 毫秒，哈希全量重建 73.40 毫秒，预检耗时低约 24.7%。详情见[原始样本](docs/evidence/v0.7.1-confirmation.json)。该结果仅代表本机和本组负载。
+- 工作台默认保留校验目标并禁止清空图，支持手动保存到本机或下载可迁移的草稿。原生库增加 `guarded_draft`、`checkpoint`、`restore`，恢复时核对原图、规则、时区和策略，再隔离预检。存储介质由调用方管理。常规 Core 接口仍保留原语义。
+
 **v0.7.0 交付案例。** 从真实目录的本地副本移除两个访问地址，得到 4 项问题。修好一处又误删另一处，总数仍为 4。引擎可区分 2 项消失、2 项保留、2 项新增。撤销后分两次补齐地址，第一次提交被拒绝且保留草稿，第二次通过后恢复到 31 条陈述，导出再读仍通过。
 
 | 功能 | 独立贡献与验证 |
@@ -94,9 +100,9 @@ pySHACL、RDF/JS、RDF4J 已有成熟能力，SHACL、事务、增量或离线�
 
 ## 八、仓库、测试与交付
 
-[GitHub 主仓库][repo] · [v0.7.0 发行页][current-release] · [Mooncakes 0.7.0][current-package] · [验收入口][current] · [持续集成][current-ci]
+[GitHub 主仓库][repo] · [v0.7.1 发行页][current-release] · [Mooncakes 0.7.1][current-package] · [验收入口][current] · [持续集成][current-ci]
 
-2026 年 12 月 12 日，[五项 CI 全部通过](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48935041895)。从 [v0.7.0 功能提交](https://github.com/wangjiale6036-dotcom/moonshacl/commit/3d986ec3b32c03fc686b0a0ab90e6175a7334035) 独立克隆两份源码执行 `npm run acceptance`。rc1、rc2 的 JS、Wasm-GC、Native 各通过 1,771 个测试块，含固定的 98 个 Core 用例，零排除。另通过 JSON 接口 101 项、CLI 42 项、真实目录 41 项、演示分发 12 类、Chrome 交互 14 组、10 个 Core 业务案例和 9 项发行包安装检查。284 次独立引擎对照包含 276 次匹配、7 个已记录差异与 1 个已知外部引擎错误，未出现意外失败。测试块与块内案例不累加。[双版本核对表][current]
+2026 年 12 月 12 日，[五项构建任务](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235)全部通过。[功能提交 5d454ea](https://github.com/wangjiale6036-dotcom/moonshacl/commit/5d454ead570db9a75f7871fb99050148a9fb3df2) 的 JS、Wasm-GC、Native 在 MoonBit 1.0.0-rc1 与 rc2 下均各通过 1,779 项测试，含 98 个固定 Core 用例，零排除。另通过 JSON 接口 108 项、CLI 47 项、真实目录 41 项、演示分发 12 类、Chrome 交互 18 组、Core 业务案例 10 个以及发行包安装检查 10 项。原有 284 次外部引擎对照中 276 次一致、7 项已记录差异、1 项已记录的外部引擎错误，未出现意外失败。8 个边界各有至少一套外部引擎与本库的原始结果一致。另给每项增加一组同判定对照和一组反例，16 个新增输入在两套引擎上 32 次全部匹配，未替换原始用例。 测试块与块内案例不累加。[双版本核对表][current]
 
 发行包解压后使用 Node.js 24 运行 `node examples/review.mjs`，检查 5 个离线场景，再运行 `node scripts/serve-demo.mjs` 打开本地工作台。完整源码、测试和演示均可在公开仓库核对。
 
@@ -144,6 +150,6 @@ v0.4.0 保留原发行记录。本次 rc1 构建、测试、依赖版本和安�
 [rc1]: docs/RC1-COMPATIBILITY.zh-CN.md
 
 [current]: docs/ACCEPTANCE.zh-CN.md
-[current-release]: https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.7.0
-[current-package]: https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.7.0
+[current-release]: https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.7.1
+[current-package]: https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.7.1
 [current-ci]: https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml

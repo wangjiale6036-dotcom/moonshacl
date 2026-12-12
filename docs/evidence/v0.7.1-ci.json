@@ -1,0 +1,429 @@
+{
+  "url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235",
+  "sourceRevision": "5d454ead570db9a75f7871fb99050148a9fb3df2",
+  "event": "push",
+  "startedAt": "2026-12-12T05:58:11Z",
+  "updatedAt": "2026-12-12T06:01:02Z",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Clean build with the default MoonBit installer",
+      "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235/job/150519206537",
+      "conclusion": "success",
+      "checks": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run hustcer/setup-moonbit@v1.22",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build and test without the project wrapper",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "verify (windows-latest, 1.0.0-rc2+ca74ebe6d)",
+      "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235/job/150519206744",
+      "conclusion": "success",
+      "checks": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install verified MoonBit archives with Windows .NET",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run hustcer/setup-moonbit@v1.22",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/moon.mjs update",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs info",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --exit-code -- '*.mbti'",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --ignore-scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements-oracle.txt",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Core, transactions, real catalogue, Chrome and Session benchmark",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify published package in an independent consumer",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/source-audit.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs package",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/package-release.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/release-smoke.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "verify (windows-latest, 1.0.0-rc1+3c0520448)",
+      "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235/job/150519206763",
+      "conclusion": "success",
+      "checks": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install verified MoonBit archives with Windows .NET",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run hustcer/setup-moonbit@v1.22",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/moon.mjs update",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs info",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --exit-code -- '*.mbti'",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --ignore-scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements-oracle.txt",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Core, transactions, real catalogue, Chrome and Session benchmark",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify published package in an independent consumer",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/source-audit.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs package",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/package-release.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/release-smoke.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "verify (ubuntu-latest, 1.0.0-rc1+3c0520448)",
+      "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235/job/150519206808",
+      "conclusion": "success",
+      "checks": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install verified MoonBit archives with Windows .NET",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run hustcer/setup-moonbit@v1.22",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs update",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs info",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --exit-code -- '*.mbti'",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --ignore-scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements-oracle.txt",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Core, transactions, real catalogue, Chrome and Session benchmark",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify published package in an independent consumer",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/source-audit.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs package",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/package-release.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/release-smoke.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "verify (ubuntu-latest, 1.0.0-rc2+ca74ebe6d)",
+      "html_url": "https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235/job/150519206882",
+      "conclusion": "success",
+      "checks": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install verified MoonBit archives with Windows .NET",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run hustcer/setup-moonbit@v1.22",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs update",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs info",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --exit-code -- '*.mbti'",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --ignore-scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements-oracle.txt",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Core, transactions, real catalogue, Chrome and Session benchmark",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify published package in an independent consumer",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run node scripts/source-audit.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/moon.mjs package",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/package-release.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/release-smoke.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

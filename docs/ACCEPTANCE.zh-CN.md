@@ -1,10 +1,10 @@
-# MoonSHACL v0.7.0 验收说明
+# MoonSHACL v0.7.1 验收说明
 
-[公开申报书](../PROPOSAL.zh-CN.md) · [固定版本源码](https://github.com/wangjiale6036-dotcom/moonshacl/tree/v0.7.0) · [发行下载](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.7.0) · [本期实现与回归记录](https://github.com/wangjiale6036-dotcom/moonshacl/pull/2) · [工作台操作](WORKBENCH.zh-CN.md)
+[公开申报书](../PROPOSAL.zh-CN.md) · [固定版本源码](https://github.com/wangjiale6036-dotcom/moonshacl/tree/v0.7.1) · [发行下载](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.7.1) · [本期增量](https://github.com/wangjiale6036-dotcom/moonshacl/compare/v0.7.0...v0.7.1) · [工作台操作](WORKBENCH.zh-CN.md)
 
 ## 十二月新增功能与复验
 
-打开 [v0.7.0 CLI 包](https://github.com/wangjiale6036-dotcom/moonshacl/releases/download/v0.7.0/moonshacl-0.7.0-cli.tar.gz)，在解压后的目录用 Node.js 24 执行 `node examples/review.mjs`，应看到 `passed: 5`。运行 `node scripts/serve-demo.mjs`，按终端地址进入工作台。第一次使用可选择缺少两个地址的真实目录，随后导入自己的 Turtle 规则和数据。
+打开 [v0.7.1 CLI 包](https://github.com/wangjiale6036-dotcom/moonshacl/releases/download/v0.7.1/moonshacl-0.7.1-cli.tar.gz)，在解压后的目录用 Node.js 24 执行 `node examples/review.mjs`，应看到 `passed: 5`。运行 `node scripts/serve-demo.mjs`，按终端地址进入工作台。第一次使用可选择缺少两个地址的真实目录，随后导入自己的 Turtle 规则和数据。
 
 | 验收操作 | 可观察的结果 | 对应实现及测试 |
 |---|---|---|
@@ -12,22 +12,35 @@
 | 在目录中修 A 并移除 C | 4 项变为 4 项，2 项消失、2 项保留、2 项新增 | [MoonBit 差异算法](../src/diff.mbt)、[结构与重复项](../src/diff_wbtest.mbt) |
 | 撤销后分步补齐 A、B | 第一次提交被拒绝，草稿仍可编辑。两项补齐后保存 31 条，重读通过 | [草稿](../src/draft.mbt)、[128 步与全量构图对照](../src/draft_wbtest.mbt) |
 | 导入自选文件，输入错误补丁，随后提交合法替换 | 失败保留原图和已有草稿，导出保存图、步骤和 JSON 报告可核对 | [工作台](../demo/workbench.js)、[实际浏览器操作](../scripts/browser-test.mjs) |
-| 删除标题与数据集类型，启用保护 | Core 通过，策略给出 target-lost，拒绝提交。默认关闭保护时保留标准行为 | [JSON 回归](../scripts/bridge-test.mjs)、[独立调用](../examples/consumer/consumer_test.mbt) |
+| 删除标题与数据集类型，启用保护 | Core 通过，策略给出 target-lost，拒绝提交。工作台默认开启两项保护，普通库接口保留标准行为 | [JSON 回归](../scripts/bridge-test.mjs)、[独立调用](../examples/consumer/consumer_test.mbt) |
+| 运行 `node cli.mjs audit examples/portability/shapes.ttl examples/portability/data.ttl --strict` | 三条跨引擎提示与扩展诊断分开，退出 0 | [8 项边界及反例](PORTABILITY.zh-CN.md) |
+| 加入地址 A，填入 B 后保存并刷新 | 恢复后保留第一步和未加入的 B。手动加入 B 并提交恢复到 31 条 | [本机副本和文件](../demo/checkpoint.js)、[双标签测试](../scripts/browser-test.mjs) |
+| 原生库通过 `checkpoint` 保存，重建会话执行 `restore` | 预检无自动提交。原图、时区、规则或保护策略不匹配时拒绝 | [恢复实现](../src/checkpoint.mbt)、[失败回归](../src/checkpoint_wbtest.mbt) |
 
-![同为四项问题时的工作台对照](evidence/v0.7.0-workbench.png)
+![同为四项问题时的工作台对照](evidence/v0.7.1-workbench.png)
 
 ## 2026-12-12 干净源码结果
 
-从[功能提交 3d986ec](https://github.com/wangjiale6036-dotcom/moonshacl/commit/3d986ec3b32c03fc686b0a0ab90e6175a7334035) 分别克隆两个 Windows 工作目录，安装锁定依赖，核对公开接口、依赖版本及配置摘要。该提交的 [GitHub Actions 五项任务](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48935041895)全部通过，覆盖 Linux 和 Windows 固定 rc1、rc2，以及 Linux 默认工具链。[任务记录](evidence/v0.7.0-ci.json)
+从[功能提交 5d454ea](https://github.com/wangjiale6036-dotcom/moonshacl/commit/5d454ead570db9a75f7871fb99050148a9fb3df2)分别克隆两份 Windows 工作目录，安装锁定依赖，核对公开接口、依赖版本及配置摘要。[五项构建任务](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48939016235)全部通过，覆盖 Linux 和 Windows 固定 rc1、rc2，以及 Linux 默认工具链。[任务记录](evidence/v0.7.1-ci.json)
 
 | 本地完整记录 | JS | Wasm-GC | Native | 真实目录 | Chrome | 解包与安装 |
 |---|---:|---:|---:|---:|---:|---:|
-| [rc1](evidence/v0.7.0-rc1.json) | 1771/1771 | 1771/1771 | 1771/1771 | 41/41 | 14/14 | [9/9](evidence/v0.7.0-rc1-install.json) |
-| [rc2](evidence/v0.7.0-rc2.json) | 1771/1771 | 1771/1771 | 1771/1771 | 41/41 | 14/14 | [9/9](evidence/v0.7.0-rc2-install.json) |
+| [rc1](evidence/v0.7.1-rc1.json) | 1779/1779 | 1779/1779 | 1779/1779 | 41/41 | 18/18 | [10/10](evidence/v0.7.1-rc1-install.json) |
+| [rc2](evidence/v0.7.1-rc2.json) | 1779/1779 | 1779/1779 | 1779/1779 | 41/41 | 18/18 | [10/10](evidence/v0.7.1-rc2-install.json) |
 
-每组包含 98 个固定 Core 用例。两次运行均通过 101 项 JSON 接口、42 项 CLI、12 类演示分发及 10 个 Core 业务案例。两套外部引擎的 284 次对照有 276 次一致、7 个已记录差异和 1 个已记录的引擎错误，意外失败为零。差异解释及完整原始结果在发行附件 `oracle.json` 中。
+[功能提交 5d454ea](https://github.com/wangjiale6036-dotcom/moonshacl/commit/5d454ead570db9a75f7871fb99050148a9fb3df2) 的 JS、Wasm-GC、Native 在 MoonBit 1.0.0-rc1 与 rc2 下均各通过 1,779 项测试，含 98 个固定 Core 用例，零排除。另通过 JSON 接口 108 项、CLI 47 项、真实目录 41 项、演示分发 12 类、Chrome 交互 18 组、Core 业务案例 10 个以及发行包安装检查 10 项。原有 284 次外部引擎对照中 276 次一致、7 项已记录差异、1 项已记录的外部引擎错误，未出现意外失败。8 个边界各有至少一套外部引擎与本库的原始结果一致。另给每项增加一组同判定对照和一组反例，16 个新增输入在两套引擎上 32 次全部匹配，未替换原始用例。 [逐项解释](PORTABILITY.zh-CN.md)及发行附件 `oracle.json` 提供原始判定和对照情况。
 
-[本轮 12 种负载](evidence/v0.7.0-benchmark.json)每项预热 5 次、采样 25 次，计时前后的语义核对全部通过。哈希全量重建耗时中位数除以缓存预检中位数为 0.881–3.327。5,000 人全部受影响时普通预检比全量重建约慢 13.5%。这些数字只适用于本机该轮 Session 测量，不代表工作台点击耗时或跨引擎排名。
+### Session 预检复测
+
+v0.7.1 预检为受编辑影响的 SPO、POS 索引项建立独立副本，其余索引只读共享。目标谓词可能改变时重算对应列表。提交仍完整构建索引，预检结果不能改写已保存图。5,000 人全部受影响时重新校验 5,000 人，复用结果为零。
+
+| 版本及原始样本 | 全部 5,000 人预检 | 同轮哈希全量重建 | 预检相对全量耗时 | 12 种负载中预检中位数较低 |
+|---|---:|---:|---:|---:|
+| [v0.7.0](evidence/v0.7.0-benchmark.json) | 97.31 ms | 85.69 ms | 高 13.5% | 11/12 |
+| [索引与目标优化后](evidence/v0.7.1-benchmark.json) | 54.61 ms | 73.21 ms | 低 25.4% | 12/12 |
+| [v0.7.1 最终功能提交](evidence/v0.7.1-confirmation.json) | 55.28 ms | 73.40 ms | 低 24.7% | 12/12 |
+
+使用 MoonBit JS release，每项预热 5 次，采样 25 次。比较的是同一轮哈希删除后重建并完整校验与缓存预检的中位耗时。三轮分开运行，计时前后逐项核对三元组、报告、复验和回滚状态。此处衡量合成 Session 操作，不能推断所有负载、界面点击或其他引擎的速度。[回归用例](../src/session_target_wbtest.mbt) · [计时脚本](../scripts/benchmark.mjs)
 
 ## 复验原申报内容
 

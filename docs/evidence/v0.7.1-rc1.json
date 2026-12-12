@@ -1,0 +1,305 @@
+{
+  "version": "0.7.1",
+  "sourceRevision": "5d454ead570db9a75f7871fb99050148a9fb3df2",
+  "platform": "win32",
+  "architecture": "x64",
+  "verifiedAt": "2026-12-12T06:01:20.554Z",
+  "versions": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "compiler": "1.0.0-rc1+3c0520448",
+    "core": "1.0.0-rc1+3c0520448",
+    "node": "v24.21.0"
+  },
+  "dependencies": [
+    {
+      "name": "moonbit-community/quickcheck_statemachine",
+      "version": "0.0.1",
+      "manifestSHA256": "9b87a0b6a5416046200b8871f3059313a4936d7e472a3f49f94ca76e80ac34e2"
+    },
+    {
+      "name": "moonbitlang/async",
+      "version": "0.22.4",
+      "manifestSHA256": "73b146f0e16c74e7944cfc5576e23b106515888606cb785051db5d5d378f4f78"
+    },
+    {
+      "name": "moonbitlang/quickcheck",
+      "version": "0.15.1",
+      "manifestSHA256": "1a12f71effaf5302350f50a5a1f7f38dcafda1366c05697077d5cd0b7225083f"
+    },
+    {
+      "name": "thy1016/moonttl",
+      "version": "0.4.1",
+      "manifestSHA256": "48e6c14199066e8ff52ca9da66829d91030877212f7c5c67239e7a0df3f3f8bb"
+    }
+  ],
+  "backends": [
+    {
+      "target": "js",
+      "build": "passed",
+      "tests": 1779,
+      "passed": 1779,
+      "failed": 0,
+      "w3c": {
+        "passed": 98,
+        "rejected": 0,
+        "failed": 0
+      },
+      "consumerDemo": "passed"
+    },
+    {
+      "target": "wasm-gc",
+      "build": "passed",
+      "tests": 1779,
+      "passed": 1779,
+      "failed": 0,
+      "w3c": {
+        "passed": 98,
+        "rejected": 0,
+        "failed": 0
+      },
+      "consumerDemo": "passed"
+    },
+    {
+      "target": "native",
+      "build": "passed",
+      "tests": 1779,
+      "passed": 1779,
+      "failed": 0,
+      "w3c": {
+        "passed": 98,
+        "rejected": 0,
+        "failed": 0
+      },
+      "consumerDemo": "passed"
+    }
+  ],
+  "bridgeBoundaryChecks": 108,
+  "cliChecks": 47,
+  "independentOracle": {
+    "engines": [
+      {
+        "name": "rdf-validate-shacl",
+        "version": "0.6.5"
+      },
+      {
+        "name": "pySHACL",
+        "version": "0.30.1",
+        "rdflib": "7.6.0"
+      }
+    ],
+    "cases": 142,
+    "comparisonCounts": {
+      "total": 284,
+      "matched": 276,
+      "documentedEngineDivergences": 7,
+      "documentedEngineErrors": 1,
+      "unexpectedFailures": 0
+    },
+    "portability": {
+      "originalCasesCovered": 8,
+      "controlCases": 16,
+      "matchedComparisons": 32
+    },
+    "projectionSelfTests": 3
+  },
+  "incrementalEquivalenceProposalsPerBackend": 2000,
+  "scenarios": {
+    "scenarios": 3,
+    "passed": 3,
+    "scope": "Self-built integration examples; unchanged DCAT base shapes with synthetic data, not external adoption."
+  },
+  "consumer": {
+    "mode": "source-workspace",
+    "module": "wangjiale6036-dotcom/moonshacl@0.7.1",
+    "backends": [
+      {
+        "target": "js",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "wasm-gc",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "native",
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "privateFieldsChecked": 6
+  },
+  "code": {
+    "physical": 5082,
+    "excludingBlankAndComment": 4507,
+    "excludingDelimiterOnly": 3445
+  },
+  "roadmap": {
+    "oracle": "rdf-validate-shacl@0.6.5",
+    "matchedCases": 10,
+    "checkCurrentProfile": false,
+    "requireCore": true,
+    "note": "MoonSHACL matched these ten examples; broader Core gates still apply.",
+    "rows": [
+      {
+        "id": "product-code-valid",
+        "conforms": true,
+        "violations": 0,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "product-code-invalid",
+        "conforms": false,
+        "violations": 1,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "amount-valid-boundaries",
+        "conforms": true,
+        "violations": 0,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "amount-invalid-lower",
+        "conforms": false,
+        "violations": 2,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "amount-invalid-upper",
+        "conforms": false,
+        "violations": 2,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "interval-valid-before",
+        "conforms": true,
+        "violations": 0,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "interval-invalid-after",
+        "conforms": false,
+        "violations": 2,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "interval-equal-boundary",
+        "conforms": false,
+        "violations": 1,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "date-datatype-valid",
+        "conforms": true,
+        "violations": 0,
+        "currentStatus": "validated"
+      },
+      {
+        "id": "date-datatype-invalid-lexical",
+        "conforms": false,
+        "violations": 1,
+        "currentStatus": "validated"
+      }
+    ]
+  },
+  "catalogue": {
+    "passed": 41,
+    "failed": 0,
+    "counts": {
+      "sourceTriples": 341,
+      "importedTriples": 31,
+      "distributions": 4,
+      "finalTriples": 31
+    },
+    "outputGraphSha256": "ecf8f8337ab8a5f32aefd43120bf8df5e38e2229236fbe600a16df4a80517ae6"
+  },
+  "benchmarkSmoke": [
+    "one-person",
+    "all-people"
+  ],
+  "demo": {
+    "executedAt": "2026-12-12T06:01:22.339Z",
+    "engineSha256": "071c0316eb9c54dd2ec895f9cd58e1f1bb4fbf01fc3447b08bf00e721b142ed8",
+    "checks": [
+      "bundled engine identity, licenses and evidence links",
+      "initial graph conforms",
+      "shared-node deletion rejected with two affected people",
+      "unaffected root result reused",
+      "rejection preserves graph",
+      "atomic rename commits and readback conforms",
+      "subsequent edit uses latest committed graph",
+      "invalid input is an execution error",
+      "public data provenance retained",
+      "public catalogue validates against declared application rules",
+      "injected catalogue deletion rejected",
+      "catalogue atomic repair commits and validates"
+    ],
+    "passed": 12,
+    "failed": 0,
+    "scope": "Packaged engine and fixture acceptance; browser interactions are checked separately."
+  },
+  "browser": {
+    "verifiedAt": "2026-12-12T06:01:30.839Z",
+    "browser": "158.0.8127.108",
+    "engineSha256": "071c0316eb9c54dd2ec895f9cd58e1f1bb4fbf01fc3447b08bf00e721b142ed8",
+    "version": "0.7.1",
+    "checks": [
+      "Web Worker starts from the standalone demo and validates the people graph",
+      "Shared-name deletion rejects and distinguishes proposal and saved graph",
+      "Preview shows dependencies and the proposed graph without changing the exported graph",
+      "Atomic rename with quotes and non-ASCII text commits; downloads match worker response",
+      "Second deletion uses the latest saved graph and rolls back",
+      "Reset returns the initial graph and compact mode renders at 390px",
+      "Catalogue preview preserves the imported graph and the impact view fits the mobile viewport",
+      "Real catalogue shows provenance, rejects deletion, repairs and exports the committed graph",
+      "Performance view renders formal measurements and serves the independent rerun report",
+      "Workbench compares 4-to-4 findings and repairs a damaged catalogue in two steps after rejection",
+      "Local file import, separate policy refusal, saved graph download and draft discard",
+      "Invalid second step preserves prior repairs and recovers with a Unicode edit and matching report download",
+      "Strict reimport, invalid UTF-8, download round trip and 390px workbench",
+      "Preview and rejection keep the saved download byte-stable with anonymous data nodes",
+      "IndexedDB recovery replays the saved edit and restores pending text separately after a full reload",
+      "Checksum mismatch, malformed RDF with a recomputed checksum and unknown format never replace the live session",
+      "A stale tab cannot restore a deleted local checkpoint by overwriting the slot",
+      "A portable file restores the full draft without browser storage or automatic submission"
+    ],
+    "passed": 18,
+    "failed": 0
+  },
+  "commands": [
+    {
+      "command": "node scripts/verify.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node examples/review.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node examples/core-roadmap/verify.mjs --require-core",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/real-data.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/build-demo.mjs --skip-engine",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/demo-test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/browser-test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/benchmark.mjs --smoke",
+      "exit": 0
+    }
+  ]
+}
