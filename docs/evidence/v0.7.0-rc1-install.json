@@ -1,0 +1,61 @@
+{
+  "version": "0.7.0",
+  "sourceCommit": "3d986ec3b32c03fc686b0a0ab90e6175a7334035",
+  "platform": "win32",
+  "checks": [
+    "asset SHA-256 and size",
+    "CLI has no npm or Mooncakes runtime install",
+    "CLI runs from a different working directory",
+    "CLI reads official DCAT base shapes",
+    "source has no private audit or toolchain",
+    "clean source builds and validates",
+    "offline examples pass from prebuilt distribution",
+    "packaged demo and CLI use the same engine",
+    "source and prebuilt offline example results agree"
+  ],
+  "passed": 9,
+  "review": {
+    "version": "0.7.0",
+    "passed": 5,
+    "checks": [
+      {
+        "label": "shared company",
+        "rejected": 2,
+        "previewCommitted": false,
+        "committed": true,
+        "readback": true,
+        "checked": 2,
+        "reused": 1
+      },
+      {
+        "label": "public catalogue",
+        "rejected": 2,
+        "previewCommitted": false,
+        "committed": true,
+        "readback": true,
+        "checked": 2,
+        "reused": 3
+      },
+      {
+        "label": "strict audit",
+        "extensionRejected": true
+      },
+      {
+        "label": "catalogue draft and report comparison",
+        "counts": [
+          2,
+          2,
+          2
+        ],
+        "stepCount": 2,
+        "readback": true
+      },
+      {
+        "label": "target protection",
+        "coreConforms": true,
+        "committed": false,
+        "reason": "target-lost"
+      }
+    ]
+  }
+}

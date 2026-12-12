@@ -1,4 +1,4 @@
-# MoonSHACL 0.6.0 能力契约
+# MoonSHACL 0.7.0 能力契约
 
 实现基线为 [SHACL 2017 Recommendation Part A](https://www.w3.org/TR/2017/REC-shacl-20170720/)，覆盖全部 29 个 Core 约束组件及 targets、路径、验证报告和失败传播。v0.1.0 受限实现保留在历史 tag；本版不再排除 pattern、范围或排序组件。证据见 [VALIDATION.md](VALIDATION.md)，使用官方测试不代表 W3C 认证。
 
@@ -55,6 +55,10 @@ JSON resources 为图 IRI 到 Turtle 内容的映射；CLI --resources MAP.json 
 默认 Core 模式对 SPARQL/JS/AF/custom components 等未执行扩展返回 Plan::diagnostics()（JSON diagnostics），结果只表示 Core。strict=true / CLI --strict 将其作为编译失败。声明未支持的 entailment regime 始终失败。其他命名空间注解不会自动变成约束。
 
 不提供 SHACL-SPARQL、JS/AF、SHACL 1.2、自定义查询执行器或完整推理。2017 未定义递归 shapes 的统一语义，本库明确拒绝递归。嵌套 shape 执行上限为 256 层；路径默认 max_depth=1024，可由调用方调整；超限属于资源失败，不是合法 Core 语法不受支持。
+
+## 分步修复与保护策略
+
+v0.7.0 增加 `Report::diff`、`Session::draft`、`Draft::stage/undo/discard/preview/commit`。结果的结构化比较包含路径与嵌套信息。普通 Session 操作保持旧约定。保护策略拒绝仅影响业务提交，标准报告保持原判定。详见[新接口与工作台](WORKBENCH.zh-CN.md)。
 
 ## API、失败与事务
 

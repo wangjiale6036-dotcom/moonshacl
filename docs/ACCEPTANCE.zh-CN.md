@@ -1,34 +1,35 @@
-# MoonSHACL v0.6.0 验收说明
+# MoonSHACL v0.7.0 验收说明
 
-[公开申报书](../PROPOSAL.zh-CN.md) · [固定版本源码](https://github.com/wangjiale6036-dotcom/moonshacl/tree/v0.6.0) · [GitHub Actions](https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml) · [发行下载](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.6.0)
+[公开申报书](../PROPOSAL.zh-CN.md) · [固定版本源码](https://github.com/wangjiale6036-dotcom/moonshacl/tree/v0.7.0) · [发行下载](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.7.0) · [本期实现与回归记录](https://github.com/wangjiale6036-dotcom/moonshacl/pull/2) · [工作台操作](WORKBENCH.zh-CN.md)
 
-## 2026 年 12 月 12 日的干净源码实测
+## 十二月新增功能与复验
 
-**[发布源码 134dbb3 的 CI 共 5 项，全部通过](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926849623)**。Windows 和 Linux 各验证 rc1 与 rc2，另在 Linux 直接用默认工具链运行三后端。公开包 [Mooncakes 0.6.0](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.6.0) 已用两个独立消费者从 registry 安装，rc1、rc2 各在三个后端通过。两次下载的 SHA-256 均匹配索引。[安装原始记录](evidence/v0.6.0-registry.json) · [CI 分步记录](evidence/v0.6.0-ci.json)
+打开 [v0.7.0 CLI 包](https://github.com/wangjiale6036-dotcom/moonshacl/releases/download/v0.7.0/moonshacl-0.7.0-cli.tar.gz)，在解压后的目录用 Node.js 24 执行 `node examples/review.mjs`，应看到 `passed: 5`。运行 `node scripts/serve-demo.mjs`，按终端地址进入工作台。第一次使用可选择缺少两个地址的真实目录，随后导入自己的 Turtle 规则和数据。
 
-Mooncakes 采用 [134dbb3](https://github.com/wangjiale6036-dotcom/moonshacl/commit/134dbb3e3ca5e8e816e22d8598b8e5104bb301e8) 发布。GitHub 发行快照随后补入安装结果与文档链接，库、CLI、演示、用例、测试脚本及构建配置保持一致。
+| 验收操作 | 可观察的结果 | 对应实现及测试 |
+|---|---|---|
+| 使用未支持的规则分别输出 JSON、RDF，开启严格模式 | 未执行提示保留一次，RDF 输出可独立解析，严格模式退出 2 | [编译器](../src/compile.mbt)、[CLI 检查](../scripts/cli-test.mjs) |
+| 在目录中修 A 并移除 C | 4 项变为 4 项，2 项消失、2 项保留、2 项新增 | [MoonBit 差异算法](../src/diff.mbt)、[结构与重复项](../src/diff_wbtest.mbt) |
+| 撤销后分步补齐 A、B | 第一次提交被拒绝，草稿仍可编辑。两项补齐后保存 31 条，重读通过 | [草稿](../src/draft.mbt)、[128 步与全量构图对照](../src/draft_wbtest.mbt) |
+| 导入自选文件，输入错误补丁，随后提交合法替换 | 失败保留原图和已有草稿，导出保存图、步骤和 JSON 报告可核对 | [工作台](../demo/workbench.js)、[实际浏览器操作](../scripts/browser-test.mjs) |
+| 删除标题与数据集类型，启用保护 | Core 通过，策略给出 target-lost，拒绝提交。默认关闭保护时保留标准行为 | [JSON 回归](../scripts/bridge-test.mjs)、[独立调用](../examples/consumer/consumer_test.mbt) |
 
-从[实现提交 eab3f12](https://github.com/wangjiale6036-dotcom/moonshacl/commit/eab3f128c8e2d39198343f2a06d3a3f7b69d336e)分别克隆两份 Windows 工作区，安装依赖，重新生成接口并检查差异。以下两份记录包含源提交、编译器与 Core、模块配置哈希、三个后端、对照结果、浏览器和数据流程。每个后端的 98 个固定 Core 用例包含在测试中，不重复计数。
+![同为四项问题时的工作台对照](evidence/v0.7.0-workbench.png)
 
-| Windows 干净克隆 | JS | Wasm-GC | Native | 实际 Chrome 操作 | 真实目录 |
-|---|---:|---:|---:|---:|---:|
-| [rc1 完整结果](evidence/v0.6.0-rc1.json) | 1761/1761 | 1761/1761 | 1761/1761 | 9/9 | 41/41 |
-| [rc2 完整结果](evidence/v0.6.0-rc2.json) | 1761/1761 | 1761/1761 | 1761/1761 | 9/9 | 41/41 |
+## 2026-12-12 干净源码结果
 
-该提交的[首轮 CI](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926523890)通过 Linux 双版本与默认工具链，但 Windows 安装器缺少 unzip 命令。后续 Windows 工作流使用[固定摘要的官方 ZIP 和 .NET 解压](../scripts/install-windows-ci.ps1)。每次 CI 的平台状态以对应提交的任务记录为准。
+从[功能提交 3d986ec](https://github.com/wangjiale6036-dotcom/moonshacl/commit/3d986ec3b32c03fc686b0a0ab90e6175a7334035) 分别克隆两个 Windows 工作目录，安装锁定依赖，核对公开接口、依赖版本及配置摘要。该提交的 [GitHub Actions 五项任务](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48935041895)全部通过，覆盖 Linux 和 Windows 固定 rc1、rc2，以及 Linux 默认工具链。[任务记录](evidence/v0.7.0-ci.json)
 
-同一 rc2 克隆下完成 [12 个场景实测](evidence/v0.6.0-benchmark.json)，每项预热 5 次、采样 25 次，所有场景计时前后均通过语义核对。哈希全量重建耗时除以缓存预检耗时的中位数比值为 0.94–3.51。100 人全部受影响时预检为 1.888 ms，全量为 1.768 ms，预检约慢 6.8%。这些结果只描述本机该次运行。
+| 本地完整记录 | JS | Wasm-GC | Native | 真实目录 | Chrome | 解包与安装 |
+|---|---:|---:|---:|---:|---:|---:|
+| [rc1](evidence/v0.7.0-rc1.json) | 1771/1771 | 1771/1771 | 1771/1771 | 41/41 | 14/14 | [9/9](evidence/v0.7.0-rc1-install.json) |
+| [rc2](evidence/v0.7.0-rc2.json) | 1771/1771 | 1771/1771 | 1771/1771 | 41/41 | 14/14 | [9/9](evidence/v0.7.0-rc2-install.json) |
 
-## 先检查三个可运行场景
+每组包含 98 个固定 Core 用例。两次运行均通过 101 项 JSON 接口、42 项 CLI、12 类演示分发及 10 个 Core 业务案例。两套外部引擎的 284 次对照有 276 次一致、7 个已记录差异和 1 个已记录的引擎错误，意外失败为零。差异解释及完整原始结果在发行附件 `oracle.json` 中。
 
-解压发行页上的 `moonshacl-0.6.0-cli.tar.gz`，在解压后的项目目录使用 Node.js 24。演示和自检均在本地运行。
+[本轮 12 种负载](evidence/v0.7.0-benchmark.json)每项预热 5 次、采样 25 次，计时前后的语义核对全部通过。哈希全量重建耗时中位数除以缓存预检中位数为 0.881–3.327。5,000 人全部受影响时普通预检比全量重建约慢 13.5%。这些数字只适用于本机该轮 Session 测量，不代表工作台点击耗时或跨引擎排名。
 
-```sh
-node examples/review.mjs
-node scripts/serve-demo.mjs
-```
-
-第一条命令会实际执行校验、回滚、只预检、原子替换及图导出读回。第二条启动浏览器演示。打开终端显示的地址，完成下面的核对。
+## 复验原申报内容
 
 | 申报内容 | 操作与可观察结果 | 源码和测试 |
 |---|---|---|
@@ -63,7 +64,7 @@ moon build --target native --deny-warn
 moon test --target native --deny-warn
 ```
 
-完整验收再使用 Python 3.12、已安装的 Chrome 和锁定的 npm 依赖。非标准安装路径通过 `CHROME_PATH` 指定浏览器可执行文件。下面第三条命令会重跑以上构建和测试，无需手动逐条执行。
+完成上面的 moon update 后，完整验收再使用 Python 3.12、已安装的 Chrome 和锁定的 npm 依赖。非标准安装路径通过 `CHROME_PATH` 指定浏览器可执行文件。下面第三条命令会重跑以上构建和测试，无需手动逐条执行。
 
 ```sh
 npm ci --ignore-scripts
