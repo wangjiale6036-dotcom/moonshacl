@@ -10,6 +10,7 @@ pub struct Session {
   priv plan : Plan
   priv mut graph : Graph
   priv mut cache : Map[(Term, Term), Cached]
+  priv mut revision : Int64
 }
 
 ///|
@@ -113,7 +114,18 @@ pub fn Session::new(
   graph : Graph,
 ) -> Session raise ValidationFailure {
   let (_, cache) = cached_validate(plan, graph, Map([]), Map([]))
-  { plan, graph, cache, }
+  { plan, graph, cache, revision: 0L, }
+}
+
+///|
+fn Session::install(
+  self : Session,
+  graph : Graph,
+  cache : Map[(Term, Term), Cached],
+) -> Unit {
+  self.graph = graph
+  self.cache = cache
+  self.revision = self.revision + 1L
 }
 
 ///|
@@ -210,8 +222,7 @@ pub fn Session::apply(
   let (graph, report, cache) = self.candidate(additions, removals)
   let committed = report.conforms
   if committed {
-    self.graph = graph
-    self.cache = cache
+    self.install(graph, cache)
   }
   { committed, report, }
 }

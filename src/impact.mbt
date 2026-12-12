@@ -76,7 +76,8 @@ fn Session::inspect_candidate(
   additions : Array[Triple],
   removals : Array[Triple],
   commit~ : Bool,
-) -> Inspection raise ValidationFailure {
+  policy? : Draft,
+) -> (Inspection, Array[BlockReason]) raise ValidationFailure {
   let trace : Trace = { seen: Map([]), tasks: [], additions: [], removals: [], }
   let (candidate, report, cache) = self.candidate(
     additions,
@@ -84,19 +85,25 @@ fn Session::inspect_candidate(
     retain_cache=commit,
     trace=Some(trace),
   )
-  let committed = commit && report.conforms
+  let blocked = match policy {
+    Some(draft) => draft.check_policy(candidate, trace.tasks)
+    None => []
+  }
+  let committed = commit && report.conforms && blocked.is_empty()
   if committed {
-    self.graph = candidate
-    self.cache = cache
+    self.install(candidate, cache)
   }
-  {
-    committed,
-    candidate,
-    report,
-    additions: trace.additions,
-    removals: trace.removals,
-    tasks: trace.tasks,
-  }
+  (
+    {
+      committed,
+      candidate,
+      report,
+      additions: trace.additions,
+      removals: trace.removals,
+      tasks: trace.tasks,
+    },
+    blocked,
+  )
 }
 
 ///|
@@ -106,7 +113,7 @@ pub fn Session::explain(
   additions : Array[Triple],
   removals : Array[Triple],
 ) -> Inspection raise ValidationFailure {
-  self.inspect_candidate(additions, removals, commit=false)
+  self.inspect_candidate(additions, removals, commit=false).0
 }
 
 ///|
@@ -116,7 +123,7 @@ pub fn Session::apply_explained(
   additions : Array[Triple],
   removals : Array[Triple],
 ) -> Inspection raise ValidationFailure {
-  self.inspect_candidate(additions, removals, commit=true)
+  self.inspect_candidate(additions, removals, commit=true).0
 }
 
 ///|

@@ -31,6 +31,17 @@ pub(all) suberror ValidationFailure {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BlockReason {
+  EmptyGraph
+  TargetLost(Term, Term)
+  RequiredTargetMissing(Term, Term)
+}
+pub fn BlockReason::equal(Self, Self) -> Bool
+pub fn BlockReason::not_equal(Self, Self) -> Bool
+pub fn BlockReason::to_json(Self) -> @json.Json
+pub fn BlockReason::to_repr(Self) -> @debug.Repr
+
 type Cached
 
 #derive(Eq, @debug.Debug)
@@ -40,6 +51,16 @@ pub(all) enum Decision {
   Rechecked(Array[Read])
   Reused
 }
+
+pub struct Draft {
+  // private fields
+}
+pub fn Draft::commit(Self) -> Review raise ValidationFailure
+pub fn Draft::discard(Self) -> Unit
+pub fn Draft::preview(Self) -> Review raise ValidationFailure
+pub fn Draft::stage(Self, Array[Triple], Array[Triple]) -> Unit raise ValidationFailure
+pub fn Draft::step_count(Self) -> Int32
+pub fn Draft::undo(Self) -> Bool raise ValidationFailure
 
 pub struct Graph {
   // private fields
@@ -122,11 +143,21 @@ pub(all) struct ReportDiff {
 }
 pub fn ReportDiff::to_json(Self) -> @json.Json
 
+pub(all) struct Review {
+  inspection : Inspection
+  before : Report
+  diff : ReportDiff
+  blocked : Array[BlockReason]
+  can_commit : Bool
+  step_count : Int32
+}
+
 pub struct Session {
   // private fields
 }
 pub fn Session::apply(Self, Array[Triple], Array[Triple]) -> Update raise ValidationFailure
 pub fn Session::apply_explained(Self, Array[Triple], Array[Triple]) -> Inspection raise ValidationFailure
+pub fn Session::draft(Self, protect_targets? : Bool, nonempty? : Bool, required_targets? : Array[(Term, Term)]) -> Draft
 pub fn Session::explain(Self, Array[Triple], Array[Triple]) -> Inspection raise ValidationFailure
 pub fn Session::graph(Self) -> Graph
 pub fn Session::new(Plan, Graph) -> Self raise ValidationFailure
