@@ -62,8 +62,23 @@ for (const [expected,args] of cases) {
     assert.equal(output.graphTriples,11);
   }
 }
+for (const operation of ['validate','preview','update']) {
+  const args=['cli.mjs',operation,'examples/unsupported-shapes.ttl','examples/people-data.ttl'];
+  if(operation!=='validate') args.push('examples/empty.ttl','examples/empty.ttl');
+  const run=(...flags)=>spawnSync(process.execPath,[...args,...flags],{encoding:'utf8'});
+  const normal=run(), rdf=run('--rdf'), strict=run('--strict','--rdf');
+  assert.equal(rdf.status,0);
+  assert.equal(new Parser({format:'N-Triples'}).parse(rdf.stdout).length,2);
+  const diagnostics=JSON.parse(normal.stdout).diagnostics;
+  assert.equal(diagnostics.length,1);
+  assert.deepEqual(JSON.parse(rdf.stderr).diagnostics,diagnostics);
+  assert.equal(strict.status,2);
+  assert.equal(strict.stdout,'');
+  assert.deepEqual(JSON.parse(strict.stderr).problems,diagnostics);
+}
 const version=spawnSync(process.execPath,['cli.mjs','--version'],{encoding:'utf8'});
 assert.equal(version.status,0);assert.equal(version.stdout.trim(),`MoonSHACL ${JSON.parse(fs.readFileSync('package.json','utf8')).version}`);
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/cli-checks.json',JSON.stringify({checks:cases.length+1,passed:cases.length+1,failed:0},null,2)+'\n');
-console.log(`${cases.length+1}/${cases.length+1} CLI checks passed.`);
+const checks=cases.length+1+9;
+fs.writeFileSync('artifacts/cli-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
+console.log(`${checks}/${checks} CLI checks passed.`);

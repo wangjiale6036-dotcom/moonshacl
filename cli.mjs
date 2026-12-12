@@ -54,7 +54,12 @@ try {
   if (command==='update' || command==='preview') { request.additions=readInput(files[2]); request.removals=readInput(files[3]); }
   const engine = await import(pathToFileURL(path.join(root,'dist/moonshacl.mjs')));
   const result = JSON.parse(engine.request(JSON.stringify(request)));
-  console.log(rdf && result.reportRdf ? result.reportRdf : JSON.stringify(result,null,2));
+  if (rdf && result.reportRdf) {
+    if (result.diagnostics?.length) console.error(JSON.stringify({diagnostics:result.diagnostics}));
+    console.log(result.reportRdf);
+  } else if (rdf) {
+    console.error(JSON.stringify(result,null,2));
+  } else console.log(JSON.stringify(result,null,2));
   // Allow stdout to drain when reports are redirected through a pipe.
   if (result.status==='supported') process.exitCode=0;
   else if (result.status==='validated' || result.status==='previewed') process.exitCode=result.report.conforms ? 0 : 1;

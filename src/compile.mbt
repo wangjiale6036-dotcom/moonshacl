@@ -65,6 +65,7 @@ priv struct Compiler {
   graph : Graph
   problems : Array[Problem]
   diagnostics : Array[Problem]
+  extensions : Map[(Term, String), Bool]
   strict : Bool
   max_depth : Int32
 }
@@ -82,11 +83,15 @@ fn Compiler::extension(
   predicate : String,
 ) -> Unit {
   let message = "Extension is not executed by the SHACL 2017 Core processor"
+  // Graph discovery and shape compilation may encounter the same extension.
+  // Keep distinct nodes and predicates, regardless of the reporting mode.
+  if self.extensions.contains((node, predicate)) {
+    return
+  }
+  self.extensions[(node, predicate)] = true
   if self.strict {
     self.error(node, predicate, message)
-  } else if !self.diagnostics.any(p => {
-      p.node == node && p.predicate == predicate
-    }) {
+  } else {
     self.diagnostics.push({ node, predicate, message, })
   }
 }
@@ -674,6 +679,7 @@ pub fn compile(
     graph,
     problems: [],
     diagnostics: [],
+    extensions: Map([]),
     strict,
     max_depth,
   }
