@@ -81,6 +81,10 @@ const remove=tmp+'/exit.ttl';
 fs.writeFileSync(remove,'<https://example.org/alice> a <https://example.org/Person> .');
 const guardArgs=['examples/empty.ttl',remove,'--protect-targets'];
 const extra=[
+  [1,['preview',...people,'examples/empty.ttl',remove,'--guarded']],
+  [1,['update',...people,'examples/empty.ttl',people[1],'--guarded']],
+  [2,['update',...people,...guardArgs,'--guarded']],
+  [2,['validate',...people,'--guarded']],
   [0,['update',...people,'--steps','examples/repair-steps.json','--protect-targets']],
   [1,['preview',...people,...guardArgs,'--rdf']],
   [1,['update',...people,...guardArgs]],

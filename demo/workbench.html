@@ -17,7 +17,19 @@
       <button id="sample" class="secondary">试用缺少两个地址的真实目录 ↗</button>
     </div>
     <div role="alert" id="error" hidden></div>
-    <div role="status" id="notice">选择本地文件或粘贴 Turtle 文本。会话仅保存在当前页面，刷新前请导出。</div>
+    <div role="status" id="notice">选择本地文件、粘贴 Turtle 文本或恢复已有草稿。</div>
+    <section id="recovery" aria-label="保存和恢复">
+      <div class="row">
+        <strong>草稿副本</strong><span id="storage" role="status">正在检查本机存储…</span>
+        <button id="save-local" class="secondary">保存到本机</button>
+        <button id="resume" class="secondary">恢复副本</button>
+        <button id="export-draft" class="quiet">下载完整草稿</button>
+        <button id="import-draft" class="quiet">从文件恢复</button>
+        <input id="draft-file" type="file" accept=".json" hidden>
+        <button id="forget" class="quiet">删除副本</button>
+      </div>
+      <p>仅手动保存，包含规则、数据、编辑步骤、保护设置及未加入的输入。副本未加密，共用电脑建议只下载文件。</p>
+    </section>
     <details id="source" open>
       <summary>01　导入规则与数据 <span id="source-summary">UTF-8 · 每份最多 2 MiB</span></summary>
       <div class="content">
@@ -45,9 +57,10 @@
             <div class="row"><button id="stage">加入草稿并预检</button><button id="clear" class="quiet">清空输入</button></div>
             <ol id="steps"></ol>
             <div class="row"><button id="undo" class="secondary">撤销上一步</button><button id="discard" class="quiet">丢弃全部草稿</button><button id="export-steps" class="quiet">导出步骤</button></div>
-            <fieldset><legend>可选的提交保护</legend>
-              <label><input id="protect" type="checkbox">保留已保存图的全部校验目标</label>
-              <label><input id="nonempty" type="checkbox">禁止提交空图</label>
+            <fieldset><legend>提交保护 · 新会话默认开启</legend>
+              <label><input id="protect" type="checkbox" checked>保留已保存图的全部校验目标</label>
+              <label><input id="nonempty" type="checkbox" checked>禁止提交空图</label>
+              <label id="risk" hidden><input id="acknowledge" type="checkbox">已核对目标退出或空图风险，允许本次提交</label>
             </fieldset>
             <button id="commit">校验并提交草稿 →</button>
             <p id="hint"></p>
@@ -73,7 +86,7 @@
         </section>
       </div>
     </div>
-    <footer>数据保留在浏览器内存中。页面关闭后不会自动恢复。<a href="./REAL-DATA.zh-CN.md">目录来源及许可</a></footer>
+    <footer>本机副本限同一浏览器和站点使用。换设备前请下载完整草稿。<a href="./REAL-DATA.zh-CN.md">目录来源及许可</a></footer>
   </main>
 </body>
 </html>

@@ -58,6 +58,16 @@ pub struct Draft {
 }
 
 ///|
+/// A guarded draft blocks target loss and empty candidates. Explicit pairs
+/// also cover targets that were never present in the starting graph.
+pub fn Session::guarded_draft(
+  self : Session,
+  required_targets~ : Array[(Term, Term)] = [],
+) -> Draft {
+  self.draft(protect_targets=true, nonempty=true, required_targets~)
+}
+
+///|
 /// Required pairs are (root shape, focus node). Unlike protect_targets, an
 /// explicit requirement also catches a target missing from the original graph.
 pub fn Session::draft(

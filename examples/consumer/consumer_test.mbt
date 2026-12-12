@@ -38,7 +38,7 @@ test "public package API compiles rules and atomically repairs a graph" {
   session.graph().objects(@moonshacl.Iri("urn:item"), "urn:name").clear()
   assert_true(plan.validate(session.graph()).conforms)
   assert_eq(session.graph().size(), 1)
-  let draft = session.draft(protect_targets=true, nonempty=true)
+  let draft = session.guarded_draft()
   draft.stage([], data.triples())
   let blocked = draft.commit()
   assert_false(blocked.can_commit)

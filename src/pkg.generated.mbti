@@ -171,6 +171,7 @@ pub fn Session::apply_explained(Self, Array[Triple], Array[Triple]) -> Inspectio
 pub fn Session::draft(Self, protect_targets? : Bool, nonempty? : Bool, required_targets? : Array[(Term, Term)]) -> Draft
 pub fn Session::explain(Self, Array[Triple], Array[Triple]) -> Inspection raise ValidationFailure
 pub fn Session::graph(Self) -> Graph
+pub fn Session::guarded_draft(Self, required_targets? : Array[(Term, Term)]) -> Draft
 pub fn Session::new(Plan, Graph) -> Self raise ValidationFailure
 pub fn Session::preview(Self, Array[Triple], Array[Triple]) -> Report raise ValidationFailure
 pub fn Session::report(Self) -> Report raise ValidationFailure

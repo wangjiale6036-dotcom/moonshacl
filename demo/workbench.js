@@ -1,3 +1,4 @@
+import {encodeDraft, decodeDraft, fileLimit, slot} from './checkpoint.js';
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
 const limit = 2 * 1024 * 1024;
@@ -5,6 +6,11 @@ const size = text => new TextEncoder().encode(text).length;
 let state = null;
 let busy = false;
 let presets = [];
+let available = false, revision = null;
+const defaults = () => ({protectTargets:true,nonempty:true});
+const needsAck = () => state && !state.result.committed && state.result.canCommit &&
+  state.steps.length>0 && ((!state.policy.protectTargets && state.result.impact.tasks.some(t=>t.decision==='left')) ||
+    (!state.policy.nonempty && !state.result.candidateRdf.trim()));
 const setText = (id, value) => { $(id).textContent = value; };
 const policy = () => ({protectTargets:$('protect').checked, nonempty:$('nonempty').checked});
 const pending = () => Boolean($('add').value.trim() || $('remove').value.trim());
@@ -18,10 +24,16 @@ function controls() {
   for (const id of ['undo','discard','export-steps']) $(id).disabled = count === 0;
   $('stage').disabled = !pending();
   $('clear').disabled = !pending();
-  $('commit').disabled = count === 0 || pending();
+  $('risk').hidden = !needsAck();
+  $('commit').disabled = count === 0 || pending() || (needsAck() && !$('acknowledge').checked);
+  $('save-local').disabled = !state || !available;
+  $('export-draft').disabled = !state;
+  $('forget').disabled = !revision;
+  $('resume').disabled = !revision || Boolean(count || pending());
+  $('import-draft').disabled = Boolean(count || pending());
   $('load').disabled = $('sample').disabled = Boolean(count || pending());
   setText('hint',pending() ? '当前输入还未加入草稿。请先预检或清空输入。' :
-    count ? '提交时会再次校验。改换数据前请提交或丢弃草稿。' : '图仅保存在本页。需要保留时请导出。');
+    count ? '提交时会再次校验。改换数据或恢复前请提交或丢弃当前草稿。' : '提交不会覆盖本机副本。需要保留时请重新保存。');
 }
 
 async function safely(action) {
@@ -76,6 +88,9 @@ function displayTerm(term) {
 
 function render(message) {
   const {result,steps} = state;
+  $('acknowledge').checked=false;
+  $('protect').checked=state.policy.protectTargets;
+  $('nonempty').checked=state.policy.nonempty;
   const {report,diff,blocked,impact} = result;
   $('workspace').hidden = false;
   setText('notice',message);
@@ -122,8 +137,7 @@ function render(message) {
   setText('response',JSON.stringify(result,null,2));
 }
 
-async function review(source,steps,commit=false) {
-  const options = policy();
+async function review(source,steps,commit=false,options=policy()) {
   if (steps.length>128 || steps.reduce((sum,s)=>sum+size(s.additions)+size(s.removals),0)>limit) {
     throw new Error('每份浏览器草稿最多 128 步，合计 2 MiB。');
   }
@@ -143,7 +157,7 @@ async function review(source,steps,commit=false) {
 async function load(shapes,data,urls=[]) {
   if (!shapes.trim()) throw new Error('请提供 SHACL 规则。');
   if (size(shapes)>limit || size(data)>limit) throw new Error('单份输入不能超过 2 MiB。');
-  const next = await review({shapes,data},[]);
+  const next = await review({shapes,data},[],false,defaults());
   state = next;
   presets = urls;
   $('shapes').value = shapes;
@@ -154,7 +168,9 @@ async function load(shapes,data,urls=[]) {
   render('已载入本地副本。导入面板保留原始文本，重新导入会重置已保存图。');
 }
 async function edit(steps,commit=false) {
-  const next = await review(state,steps,commit);
+  if (commit && needsAck() && !$('acknowledge').checked) throw new Error('请先确认本次风险。');
+  const next = await review(state,steps,commit,commit?state.policy:policy());
+  if (next.result.committed) next.policy=defaults();
   state = next;
   if (commit) clearInputs();
   render(commit?(next.result.committed?'提交成功。可导出已保存图并重新校验。':'更新被拒绝，完整草稿仍可继续修复。'):
@@ -186,11 +202,15 @@ for (const [id,dest] of [['shape-file','shapes'],['data-file','data']]) {
   });
 }
 $('load').onclick = ()=>safely(()=>load($('shapes').value,$('data').value));
-$('sample').onclick = ()=>safely(async()=>{
+async function sampleSource() {
   const {catalogue} = await (await fetch('./demo-data.json')).json();
   const urls = catalogue.data.split(/\r?\n/).filter(line=>line.includes('#accessURL>'));
   if (urls.length<3) throw new Error('目录样本不完整。');
-  await load(catalogue.shapes,catalogue.data.replace(urls[0],'').replace(urls[1],''),urls);
+  return {shapes:catalogue.shapes,data:catalogue.data.replace(urls[0],'').replace(urls[1],''),urls};
+}
+$('sample').onclick = ()=>safely(async()=>{
+  const source=await sampleSource();
+  await load(source.shapes,source.data,source.urls);
 });
 for (const id of ['first','second','swap']) {
   $(id).onclick = ()=>{
@@ -210,7 +230,70 @@ $('undo').onclick = ()=>safely(()=>edit(state.steps.slice(0,-1)));
 $('discard').onclick = ()=>safely(()=>edit([]));
 $('commit').onclick = ()=>safely(()=>edit(state.steps,true));
 $('protect').onchange = $('nonempty').onchange = ()=>safely(()=>edit(state.steps));
+$('acknowledge').onchange=controls;
 $('export-saved').onclick = ()=>download('saved.nt',state.saved,'application/n-triples');
 $('export-report').onclick = ()=>download('review.json',$('response').textContent,'application/json');
 $('export-steps').onclick = ()=>download('steps.json',JSON.stringify(state.steps,null,2),'application/json');
+function snapshot() {
+  const {shapes,data,steps,policy}=state;
+  return encodeDraft({shapes,data,steps,policy,pending:{additions:$('add').value,removals:$('remove').value}});
+}
+function showSlot(record) {
+  revision=record?.revision??null;
+  setText('storage',record?'上次保存 '+new Date(record.savedAt).toLocaleString('zh-CN'):'未保存本机副本');
+}
+async function restore(text) {
+  if (state?.steps.length || pending()) throw new Error('请先提交或丢弃当前草稿。');
+  const input=await decodeDraft(text);
+  // Recompile and preview with the real engine before replacing any live data.
+  const next=await review({shapes:input.shapes,data:input.data},input.steps,false,input.policy);
+  const sample=await sampleSource().catch(()=>null);
+  presets=sample && input.shapes===sample.shapes && input.data===sample.data?sample.urls:[];
+  state=next;
+  $('presets').hidden=!presets.length;
+  $('shapes').value=input.shapes;
+  $('data').value=input.data;
+  $('source').open=false;
+  $('add').value=input.pending.additions;
+  $('remove').value=input.pending.removals;
+  render('草稿已恢复并重新预检，尚未提交。'+(input.policy.protectTargets && input.policy.nonempty?'':'副本中的保护设置有关闭项，请核对。'));
+}
+$('save-local').onclick=()=>safely(async()=>{
+  if (revision && !confirm('覆盖当前浏览器内的上次保存副本？')) {setText('notice','已取消保存。');return;}
+  const text=await snapshot();
+  showSlot(await slot('write',revision,text));
+  setText('notice','已保存到本机。后续修改需再次保存。');
+});
+$('resume').onclick=()=>safely(async()=>{
+  const record=await slot('read');
+  showSlot(record);
+  if(!record) throw new Error('本机副本已不存在。');
+  await restore(record.text);
+});
+$('forget').onclick=()=>safely(async()=>{
+  if(!confirm('删除本机保存的草稿副本？当前页面内容会保留。')) {setText('notice','已取消删除。');return;}
+  showSlot(await slot('remove',revision));
+  setText('notice','本机副本已删除，当前页面未改变。');
+});
+$('export-draft').onclick=()=>safely(async()=>{
+  download('moonshacl-draft.json',await snapshot(),'application/json');
+  setText('notice','已导出草稿。文件含原始数据，请妥善保管。');
+});
+$('import-draft').onclick=()=>$('draft-file').click();
+$('draft-file').onchange=()=>safely(async()=>{
+  const file=$('draft-file').files[0];
+  $('draft-file').value='';
+  if(!file) return;
+  if(file.size>fileLimit) throw new Error('草稿文件超过 16 MiB。');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  await restore(text);
+});
+controls();
+try {
+  const record=await slot('read');
+  available=true;
+  showSlot(record);
+} catch {
+  setText('storage','本机存储不可用，可下载草稿');
+}
 controls();

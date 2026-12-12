@@ -53,7 +53,7 @@ test "subclass edits invalidate cached focuses and target policy sees indirect l
   assert_eq(entered.report.checked, 1)
   assert_eq(entered.report.reused, 2)
   assert_true(s.apply([subclass, named("c")], []).committed)
-  let guarded = s.draft(protect_targets=true)
+  let guarded = s.guarded_draft()
   guarded.stage([], [subclass])
   let refused = guarded.commit()
   assert_true(refused.inspection.report.conforms)

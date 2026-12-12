@@ -33,6 +33,12 @@ summary span,h2 span{margin-left:auto;font-size:13px;font-weight:500;color:var(-
 .pair,.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .columns{margin-top:18px;align-items:start;grid-template-columns: .9fr 1.1fr}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+#recovery{margin-bottom:14px;padding:13px 20px}
+#recovery .row{align-items:center}
+#recovery button{font-size:13px;padding:7px 10px}
+#storage{font-size:13px;color:var(--muted);margin-right:auto}
+#recovery p{margin:5px 0 0;font-size:13px}
+#risk{padding:8px;background:#fff0eb;color:#893424;border-radius:8px;margin-top:6px}
 label{display:block;font-weight:650;font-size:14px}
 input[type=file]{display:block;font-size:13px;margin-top:6px}
 textarea,pre{font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}

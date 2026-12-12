@@ -36,7 +36,7 @@ assert.equal(dcat.report.conforms,true);
 const review=JSON.parse(run(process.execPath,[path.join(cliDir,'examples/review.mjs')]));
 assert.equal(review.passed,5);
 assert.equal(review.version,manifest.version);
-for(const file of ['dist/demo/index.html','dist/demo/workbench.html','dist/demo/workbench.js','dist/demo/workbench.css','dist/demo/worker.js','dist/demo/demo-data.json','scripts/serve-demo.mjs','PROPOSAL.zh-CN.md','docs/ACCEPTANCE.zh-CN.md']) {
+for(const file of ['dist/demo/index.html','dist/demo/workbench.html','dist/demo/workbench.js','dist/demo/workbench.css','dist/demo/checkpoint.js','dist/demo/worker.js','dist/demo/demo-data.json','scripts/serve-demo.mjs','PROPOSAL.zh-CN.md','docs/ACCEPTANCE.zh-CN.md']) {
   assert(fs.statSync(path.join(cliDir,file)).size>0);
 }
 assert.deepEqual(fs.readFileSync(path.join(cliDir,'dist/demo/moonshacl.mjs')),fs.readFileSync(path.join(cliDir,'dist/moonshacl.mjs')));
@@ -51,6 +51,8 @@ assert.equal(fs.readFileSync(path.join(source,'SOURCE_REVISION'),'utf8').trim(),
 run(process.execPath,['scripts/build.mjs'],source);
 assert.equal(JSON.parse(run(process.execPath,[path.join(source,'cli.mjs'),'validate',path.join(source,'examples','people-shapes.ttl'),path.join(source,'examples','people-data.ttl')])).report.conforms,true);
 assert.deepEqual(JSON.parse(run(process.execPath,[path.join(source,'examples/review.mjs')])),review);
-const checks=['asset SHA-256 and size','CLI has no npm or Mooncakes runtime install','CLI runs from a different working directory','CLI reads official DCAT base shapes','source has no private audit or toolchain','clean source builds and validates','offline examples pass from prebuilt distribution','packaged demo and CLI use the same engine','source and prebuilt offline example results agree'];
+const audit=JSON.parse(run(process.execPath,[cli,'audit',path.join(cliDir,'examples/portability/shapes.ttl'),path.join(cliDir,'examples/portability/data.ttl'),'--strict']));
+assert.deepEqual(audit.portability.map(v=>v.code).sort(),['dot-all','infinite-bound','numeric-precision']);
+const checks=['portability audit and recovery module included','asset SHA-256 and size','CLI has no npm or Mooncakes runtime install','CLI runs from a different working directory','CLI reads official DCAT base shapes','source has no private audit or toolchain','clean source builds and validates','offline examples pass from prebuilt distribution','packaged demo and CLI use the same engine','source and prebuilt offline example results agree'];
 fs.writeFileSync('artifacts/release-smoke.json',JSON.stringify({version:manifest.version,sourceCommit:manifest.sourceCommit,platform:process.platform,checks,passed:checks.length,review},null,2)+'\n');
 console.log(`${checks.length}/${checks.length} clean release installation checks passed.`);

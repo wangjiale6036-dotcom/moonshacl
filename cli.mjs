@@ -8,7 +8,7 @@ function readInput(file) {
   catch { throw new Error('Invalid UTF-8 input: '+file); }
 }
 const root = path.dirname(fileURLToPath(import.meta.url));
-const usage = 'MoonSHACL\n  node cli.mjs --version\n  node cli.mjs audit SHAPES.ttl [DATA.ttl] (includes portability advisories)\n  node cli.mjs validate SHAPES.ttl DATA.ttl [--rdf]\n  node cli.mjs preview SHAPES.ttl DATA.ttl ADD.ttl REMOVE.ttl [--rdf] (never commits)\n  node cli.mjs update SHAPES.ttl DATA.ttl ADD.ttl REMOVE.ttl [--rdf]\n  node cli.mjs preview|update SHAPES.ttl DATA.ttl --steps edits.json\nTransaction options: --protect-targets refuses departing targets; --nonempty refuses an empty graph; --require-target SHAPE_IRI FOCUS_IRI may be repeated. Each step contains additions and removals Turtle strings.\nOptions: --strict rejects ignored non-Core extensions; --resources MAP.json maps graph IRIs to Turtle file paths (relative to MAP.json). --timezone-minutes N sets the explicit XPath implicit timezone (-840..840). No automatic network fetching.\nUse -- before a filename that begins with a dash.\nExit codes: 0 conforms/committed, 1 nonconforming/rejected update, 2 request/parse/compilation/execution failure.';
+const usage = 'MoonSHACL\n  node cli.mjs --version\n  node cli.mjs audit SHAPES.ttl [DATA.ttl] (includes portability advisories)\n  node cli.mjs validate SHAPES.ttl DATA.ttl [--rdf]\n  node cli.mjs preview SHAPES.ttl DATA.ttl ADD.ttl REMOVE.ttl [--rdf] (never commits)\n  node cli.mjs update SHAPES.ttl DATA.ttl ADD.ttl REMOVE.ttl [--rdf]\n  node cli.mjs preview|update SHAPES.ttl DATA.ttl --steps edits.json\nTransaction options: --guarded enables both protections, --protect-targets refuses departing targets; --nonempty refuses an empty graph; --require-target SHAPE_IRI FOCUS_IRI may be repeated. Each step contains additions and removals Turtle strings.\nOptions: --strict rejects ignored non-Core extensions; --resources MAP.json maps graph IRIs to Turtle file paths (relative to MAP.json). --timezone-minutes N sets the explicit XPath implicit timezone (-840..840). No automatic network fetching.\nUse -- before a filename that begins with a dash.\nExit codes: 0 conforms/committed, 1 nonconforming/rejected update, 2 request/parse/compilation/execution failure.';
 const [command,...args] = process.argv.slice(2);
 try {
   if (!command || command==='--help' && args.length===0) { console.log(usage); process.exit(0); }
@@ -27,6 +27,9 @@ try {
     if (!positionalOnly && transaction && arg==='--steps') {
       if (stepsFile || !args[i+1]) throw new Error('--steps requires one JSON array file');
       stepsFile=args[++i];
+    } else if (!positionalOnly && transaction && arg==='--guarded') {
+      if(policy.protectTargets || policy.nonempty) throw new Error('Use --guarded once without --protect-targets or --nonempty');
+      policy.protectTargets=policy.nonempty=true;
     } else if (!positionalOnly && transaction && ['--protect-targets','--nonempty'].includes(arg)) {
       const key=arg==='--protect-targets'?'protectTargets':'nonempty';
       if (policy[key]) throw new Error(arg+' is supported once');
