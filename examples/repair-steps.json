@@ -1,0 +1,10 @@
+[
+  {
+    "removals": "<https://example.org/acme> <https://example.org/name> \"Acme\" .",
+    "additions": ""
+  },
+  {
+    "removals": "",
+    "additions": "<https://example.org/acme> <https://example.org/name> \"Acme Limited\" ."
+  }
+]

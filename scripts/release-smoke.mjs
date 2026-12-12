@@ -34,7 +34,7 @@ assert.equal(JSON.parse(run(process.execPath,[cli,...args])).report.conforms,tru
 const dcat=JSON.parse(run(process.execPath,[cli,'validate',path.join(cliDir,'fixtures','dcat-ap-3.0.0.ttl'),path.join(cliDir,'examples','dcat-data.ttl')]));
 assert.equal(dcat.report.conforms,true);
 const review=JSON.parse(run(process.execPath,[path.join(cliDir,'examples/review.mjs')]));
-assert.equal(review.passed,3);
+assert.equal(review.passed,5);
 assert.equal(review.version,manifest.version);
 for(const file of ['dist/demo/index.html','dist/demo/worker.js','dist/demo/demo-data.json','scripts/serve-demo.mjs','PROPOSAL.zh-CN.md','docs/ACCEPTANCE.zh-CN.md']) {
   assert(fs.statSync(path.join(cliDir,file)).size>0);

@@ -53,4 +53,32 @@ const strict=JSON.parse(request(JSON.stringify({operation:'audit',shapes:read('u
 assert.equal(strict.status,'unsupported-or-invalid-shapes');
 assert.equal(strict.report,undefined);
 checks.push({label:'strict audit',extensionRejected:true});
+const source=read('real-catalogue/data.ttl'), app=read('real-catalogue/application-shapes.ttl');
+const lines=source.split(/\r?\n/);
+const urls=lines.filter(s=>s.includes('#accessURL>'));
+const damaged=source.replace(urls[0],'').replace(urls[1],'');
+const stage=(additions='',removals='')=>({additions,removals});
+const transaction=(data,steps,policy={})=>JSON.parse(request(JSON.stringify({
+  operation:'update',strict:true,shapes:app,data,steps,policy,
+})));
+const swapped=transaction(damaged,[stage(urls[0],urls[2])]);
+const counts=['resolved','persistent','added'].map(k=>swapped.diff[k].length);
+assert.deepEqual(counts,[2,2,2]);
+assert.equal(swapped.committed,false);
+const partial=transaction(damaged,[stage(urls[0])]);
+assert.equal(partial.committed,false);
+assert.equal(partial.graphRdf,swapped.graphRdf);
+const done=transaction(damaged,[stage(urls[0]),stage(urls[1])],{protectTargets:true});
+assert.equal(done.committed,true);
+assert.equal(done.stepCount,2);
+assert.equal(validate(app,done.graphRdf).conforms,true);
+checks.push({label:'catalogue draft and report comparison',counts,stepCount:done.stepCount,readback:true});
+const exit=[stage('',lines.find(l=>l.includes('/title>'))),stage('',lines.find(l=>l.includes('#Dataset>')))];
+assert.equal(transaction(source,exit).committed,true);
+const guarded=transaction(source,exit,{protectTargets:true});
+assert.equal(guarded.report.conforms,true);
+assert.equal(guarded.blocked[0].code,'target-lost');
+assert.equal(guarded.committed,false);
+assert.equal(guarded.graphTriples,31);
+checks.push({label:'target protection',coreConforms:true,committed:false,reason:guarded.blocked[0].code});
 console.log(JSON.stringify({version:JSON.parse(read('../package.json')).version,passed:checks.length,checks},null,2));

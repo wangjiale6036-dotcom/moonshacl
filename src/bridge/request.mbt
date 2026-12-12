@@ -39,9 +39,17 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
   if !["audit", "validate", "preview", "update"].contains(operation) {
     return error("request-error", "Unknown operation")
   }
+  let transaction = operation == "preview" || operation == "update"
+  if !transaction && (fields.contains("steps") || fields.contains("policy")) {
+    return error("request-error", "steps and policy require preview or update")
+  }
+  if fields.contains("steps") &&
+    (fields.contains("additions") || fields.contains("removals")) {
+    return error("request-error", "use either steps or additions/removals")
+  }
   let required = if operation == "audit" {
     ["shapes"]
-  } else if operation == "validate" {
+  } else if operation == "validate" || fields.contains("steps") {
     ["shapes", "data"]
   } else {
     ["shapes", "data", "additions", "removals"]
@@ -159,50 +167,87 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
     }
     return result.stringify()
   }
-  // Identity cannot be inferred across separately parsed blank-node documents.
-  // Text deltas use stable IRIs; the Graph API accepts exact blank-node identities.
-  let additions = match
-    @turtle.parse(
-      get("additions", ""),
-      base=get("dataBase", "https://moonshacl.invalid/data/"),
-      scope="data-",
-    ) {
-    Ok(g) => g
-    Err(e) => return error("parse-error", e.join("\n"))
-  }
-  let removals = match
-    @turtle.parse(
-      get("removals", ""),
-      base=get("dataBase", "https://moonshacl.invalid/data/"),
-      scope="data-",
-    ) {
-    Ok(g) => g
-    Err(e) => return error("parse-error", e.join("\n"))
-  }
-  // Public Graph API accepts exact blank-node identities. Text delta convenience
-  // deliberately supports only IRIs/literals to avoid accidental blank-node aliasing.
-  if additions
-    .triples()
-    .any(t => {
-      t.subject is @moonshacl.Blank(_) || t.object is @moonshacl.Blank(_)
-    }) ||
-    removals
-    .triples()
-    .any(t => {
-      t.subject is @moonshacl.Blank(_) || t.object is @moonshacl.Blank(_)
-    }) {
-    return error(
-      "request-error", "Text deltas support IRI subjects and IRI/literal objects; use the Graph API for blank-node updates",
-    )
+  let mut protect_targets = false
+  let mut nonempty = false
+  let required_targets : Array[(@moonshacl.Term, @moonshacl.Term)] = []
+  match fields.get("policy") {
+    None => ()
+    Some(Object(config)) =>
+      for k, value in config {
+        match (k, value) {
+          ("protectTargets", True) => protect_targets = true
+          ("nonempty", True) => nonempty = true
+          ("protectTargets", False) | ("nonempty", False) => ()
+          ("requiredTargets", Array(pairs)) =>
+            for pair in pairs {
+              guard pair is Object(item) else {
+                return error("request-error", "expected required target object")
+              }
+              match (item.get("shape"), item.get("focus")) {
+                (Some(String(shape)), Some(String(focus))) if item.length() == 2 &&
+                  shape.contains(":") &&
+                  focus.contains(":") =>
+                  required_targets.push(
+                    (@moonshacl.Iri(shape), @moonshacl.Iri(focus)),
+                  )
+                _ =>
+                  return error(
+                    "request-error", "required targets need shape and focus IRIs",
+                  )
+              }
+            }
+          _ => return error("request-error", "invalid policy field: " + k)
+        }
+      }
+    _ => return error("request-error", "policy must be an object")
   }
   let session = @moonshacl.Session::new(plan, data)
-  let before = session.report()
-  let preview = operation == "preview"
-  let update = if preview {
-    session.explain(additions.triples(), removals.triples())
-  } else {
-    session.apply_explained(additions.triples(), removals.triples())
+  let draft = session.draft(protect_targets~, nonempty~, required_targets~)
+  let steps : Array[Json] = match fields.get("steps") {
+    None =>
+      [{ "additions": get("additions", ""), "removals": get("removals", "") }]
+    Some(Array(items)) => items
+    _ => return error("request-error", "steps must be an array")
   }
+  for index, step in steps {
+    let label = "Step " + (index + 1).to_string() + ": "
+    guard step is Object(edit) &&
+      edit.length() == 2 &&
+      edit.get("additions") is Some(String(additions)) &&
+      edit.get("removals") is Some(String(removals)) else {
+      return error(
+        "request-error",
+        label + "expected additions and removals strings",
+      )
+    }
+    let changes = []
+    for (side, text) in [("additions", additions), ("removals", removals)] {
+      let triples = match
+        @turtle.parse(
+          text,
+          base=get("dataBase", "https://moonshacl.invalid/data/"),
+          scope="data-",
+        ) {
+        Ok(g) => g.triples()
+        Err(e) =>
+          return error("parse-error", label + side + ": " + e.join("\n"))
+      }
+      if triples.any(t => {
+          t.subject is @moonshacl.Blank(_) || t.object is @moonshacl.Blank(_)
+        }) {
+        return error(
+          "request-error",
+          label +
+          "Text deltas support IRI subjects and IRI/literal objects; use the Graph API for blank-node updates",
+        )
+      }
+      changes.push(triples)
+    }
+    draft.stage(changes[0], changes[1])
+  }
+  let preview = operation == "preview"
+  let review = if preview { draft.preview() } else { draft.commit() }
+  let update = review.inspection
   let response : Json = {
     "status": if preview {
       "previewed"
@@ -213,8 +258,11 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
     "candidateRdf": update.candidate.to_ntriples(),
     "diagnostics": Json::array(plan.diagnostics().map(p => p.to_json())),
     "committed": update.committed,
-    "before": before.to_json(),
-    "diff": before.diff(update.report, same_scope=true).to_json(),
+    "before": review.before.to_json(),
+    "diff": review.diff.to_json(),
+    "stepCount": review.step_count,
+    "canCommit": review.can_commit,
+    "blocked": Json::array(review.blocked.map(b => b.to_json())),
     "report": update.report.to_json(),
     "graphRdf": session.graph().to_ntriples(),
     "graphTriples": session.graph().size(),

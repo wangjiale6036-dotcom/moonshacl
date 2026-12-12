@@ -76,9 +76,44 @@ for (const operation of ['validate','preview','update']) {
   assert.equal(strict.stdout,'');
   assert.deepEqual(JSON.parse(strict.stderr).problems,diagnostics);
 }
+const people=['examples/people-shapes.ttl','examples/people-data.ttl'];
+const remove=tmp+'/exit.ttl';
+fs.writeFileSync(remove,'<https://example.org/alice> a <https://example.org/Person> .');
+const guardArgs=['examples/empty.ttl',remove,'--protect-targets'];
+const extra=[
+  [0,['update',...people,'--steps','examples/repair-steps.json','--protect-targets']],
+  [1,['preview',...people,...guardArgs,'--rdf']],
+  [1,['update',...people,...guardArgs]],
+  [1,['preview',...people,'examples/empty.ttl',remove,'--require-target','https://example.org/PersonShape','https://example.org/alice']],
+  [1,['update',...people,'examples/empty.ttl',people[1],'--nonempty']],
+  [2,['validate',...people,'--protect-targets']],
+  [2,['update',...people,'--steps','examples/people-data.ttl']],
+  [2,['update',...people,...guardArgs,'--protect-targets']],
+];
+for (const [status,args] of extra) {
+  const r=spawnSync(process.execPath,['cli.mjs',...args],{encoding:'utf8'});
+  assert.equal(r.status,status,args.join(' '));
+  if(status===2) continue;
+  if(args.includes('--rdf')) {
+    assert.equal(JSON.parse(r.stderr).blocked[0].code,'target-lost');
+    assert.equal(new Parser({format:'N-Triples'}).parse(r.stdout).length,2);
+    continue;
+  }
+  const out=JSON.parse(r.stdout);
+  assert.equal(out.report.conforms,true);
+  assert.equal(out.canCommit,status===0);
+  assert.equal(out.committed,status===0);
+  if(status===0) {
+    assert.equal(out.stepCount,2);
+    assert.match(out.graphRdf,/Acme Limited/);
+  } else {
+    assert.equal(out.graphTriples,11);
+    assert.ok(out.blocked.length);
+  }
+}
 const version=spawnSync(process.execPath,['cli.mjs','--version'],{encoding:'utf8'});
 assert.equal(version.status,0);assert.equal(version.stdout.trim(),`MoonSHACL ${JSON.parse(fs.readFileSync('package.json','utf8')).version}`);
 fs.mkdirSync('artifacts',{recursive:true});
-const checks=cases.length+1+9;
+const checks=cases.length+1+9+extra.length;
 fs.writeFileSync('artifacts/cli-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} CLI checks passed.`);

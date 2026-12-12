@@ -93,6 +93,30 @@ for (const [group,index] of [['resolved',0],['persistent',1],['added',2]]) {
 check(changed.diff,run({...edit,operation:'update'}).diff);
 check(changed.diff.uncertainBefore,[]);
 check(changed.diff.uncertainAfter,[]);
+const base={operation:'update',shapes:edit.shapes,data:catalogue,strict:true};
+const step=(additions='',removals='')=>({additions,removals});
+const type=catalogue.split(/\r?\n/).find(l=>l.includes('#Dataset>'));
+const title=catalogue.split(/\r?\n/).find(l=>l.includes('/title>'));
+const steps=[step('',title),step('',type)];
+const pair={shape:'urn:moonshacl:catalogue-import:Dataset',focus:type.split('>')[0].slice(1)};
+const protectedResult=run({...base,steps,policy:{protectTargets:true}});
+check(protectedResult.report.conforms,true);
+check(protectedResult.canCommit,false);
+check(protectedResult.committed,false);
+check(protectedResult.graphTriples,31);
+check(protectedResult.blocked.map(b=>b.code),['target-lost']);
+check(run({...base,steps,policy:{requiredTargets:[pair]}}).blocked[0].code,'missing-required-target');
+check(run({...base,steps}).graphTriples,29);
+check(run({...base,steps:[step('',catalogue)],policy:{nonempty:true}}).blocked,[{code:'empty-graph'}]);
+check(run({...base,steps:[...steps,step(title),step(type)],policy:{protectTargets:true}}).committed,true);
+check(run({...base,steps:[]}).stepCount,0);
+check(run({...base,steps:[step(urls[0]),step('@broken')]}).status,'parse-error');
+check(run({...base,steps:[step('',type),step('_:b <urn:p> "s" .')]}).status,'request-error');
+for (const invalid of [{steps:null},{steps:[null]},{steps:[{additions:''}]},{steps:[{...step(),typo:1}]},
+  {steps,additions:''},{steps,operation:'validate'},{steps,policy:[]},{steps,policy:{protectTargets:'true'}},
+  {steps,policy:{nonempty:1}},{steps,policy:{requiredTargets:[{}]}},{steps,policy:{protectTarget:true}}]) {
+  check(run({...base,...invalid}).status,'request-error');
+}
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/bridge-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} JSON bridge boundary checks passed.`);
