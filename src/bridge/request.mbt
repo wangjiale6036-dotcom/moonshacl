@@ -147,6 +147,7 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
   if operation == "audit" {
     let result : Json = {
       "status": "supported",
+      "portability": Json::array(shapes.portability(data).map(p => p.to_json())),
       "shapeTriples": shapes.size(),
       "shapesRdf": shapes.to_ntriples(),
       "dataRdf": data.to_ntriples(),

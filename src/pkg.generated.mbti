@@ -67,6 +67,7 @@ pub struct Graph {
 }
 pub fn Graph::new(Array[Triple]) -> Self
 pub fn Graph::objects(Self, Term, String) -> Array[Term]
+pub fn Graph::portability(Self, Self) -> Array[PortabilityNotice]
 pub fn Graph::size(Self) -> Int32
 pub fn Graph::subjects(Self, String, Term) -> Array[Term]
 pub fn Graph::to_ntriples(Self) -> String
@@ -104,6 +105,16 @@ pub struct Plan {
 pub fn Plan::diagnostics(Self) -> Array[Problem]
 pub fn Plan::validate(Self, Graph) -> Report raise ValidationFailure
 pub fn Plan::validate_node(Self, Graph, Term, Term) -> Result[Report, String]
+
+pub(all) struct PortabilityNotice {
+  code : String
+  engine : String
+  graph : String
+  node : Term
+  predicate : String
+  message : String
+}
+pub fn PortabilityNotice::to_json(Self) -> @json.Json
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Problem {

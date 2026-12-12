@@ -117,6 +117,16 @@ for (const invalid of [{steps:null},{steps:[null]},{steps:[{additions:''}]},{ste
   {steps,policy:{nonempty:1}},{steps,policy:{requiredTargets:[{}]}},{steps,policy:{protectTarget:true}}]) {
   check(run({...base,...invalid}).status,'request-error');
 }
+const riskShapes='<urn:S> <'+sh+'targetNode> <urn:s>; <'+sh+'path> <urn:p>; <'+sh+'minExclusive> 0 .';
+const riskyData='<urn:s> <urn:p> 9007199254740993, 9007199254740994, "INF"^^<http://www.w3.org/2001/XMLSchema#double> .';
+const risks=run({operation:'audit',strict:true,shapes:riskShapes,data:riskyData});
+check(risks.status,'supported');
+check(risks.diagnostics,[]);
+check(risks.portability.map(r=>r.code).sort(),['infinite-bound','numeric-precision']);
+check(risks.portability.every(r=>r.node.value==='urn:s' && r.predicate==='urn:p' && r.graph==='data'),true);
+check(run({operation:'audit',shapes:riskShapes}).portability,[]);
+check(run({operation:'audit',shapes:'',data:riskyData}).portability,[]);
+check(run({shapes:riskShapes,data:riskyData,strict:true}).report.conforms,true);
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/bridge-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} JSON bridge boundary checks passed.`);

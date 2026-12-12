@@ -76,10 +76,16 @@ for(const name of ['bridge-test','cli-test','oracle','scenarios','consumer-test'
 const versions={moon:run(moon,['version'],'moon-version').trim(),compiler,core,node:process.version};
 const oracle=JSON.parse(fs.readFileSync(`${outputDir}/oracle.json`,'utf8'));
 assert.equal(oracle.comparisonCounts.unexpectedFailures,0);
+assert.equal(oracle.comparisonCounts.total,284);
+assert.equal(oracle.portability.originalCasesCovered,8);
+assert.equal(oracle.portability.controlCases,16);
+assert.equal(oracle.portability.matchedComparisons,32);
+const {coverage,...portability}=oracle.portability;
+assert(coverage.every(c=>c.controls.length===2 && c.original.some(row=>row.status==='matched')));
 assert(oracle.cases.every(c=>c.semanticExpectationPassed && c.inputGraphsIsomorphic && c.jsonRdfConsistent));
 const bridge=JSON.parse(fs.readFileSync('artifacts/bridge-checks.json','utf8'));
 const cli=JSON.parse(fs.readFileSync('artifacts/cli-checks.json','utf8'));
-fs.writeFileSync(`${outputDir}/verification.json`,JSON.stringify({verifiedAt:new Date().toISOString(),versions,dependencies,backends:rows,bridgeBoundaryChecks:bridge.checks,cliChecks:cli.checks,independentOracle:{engines:oracle.engines,cases:oracle.cases.length,comparisonCounts:oracle.comparisonCounts,projectionSelfTests:oracle.projectionSelfTests},incrementalEquivalenceProposalsPerBackend:2000},null,2));
+fs.writeFileSync(`${outputDir}/verification.json`,JSON.stringify({verifiedAt:new Date().toISOString(),versions,dependencies,backends:rows,bridgeBoundaryChecks:bridge.checks,cliChecks:cli.checks,independentOracle:{engines:oracle.engines,cases:oracle.cases.length,comparisonCounts:oracle.comparisonCounts,portability,projectionSelfTests:oracle.projectionSelfTests},incrementalEquivalenceProposalsPerBackend:2000},null,2));
 console.log('Verification evidence saved in audit/2026-10-10/verification.json');
 console.log(run(process.execPath,['scripts/source-audit.mjs'],'source-audit').trim());
 console.log(run(process.execPath,['scripts/export-evidence.mjs'],'export-evidence').trim());

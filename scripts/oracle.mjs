@@ -8,6 +8,7 @@ import { Validator } from 'shacl-engine';
 import SHACLValidator from 'rdf-validate-shacl';
 import rdf from '@rdfjs/data-model';
 import { request } from '../dist/moonshacl.mjs';
+import { portabilityCases } from './portability-cases.mjs';
 
 const sh = 'http://www.w3.org/ns/shacl#';
 const ex = 'https://example.org/';
@@ -212,8 +213,9 @@ const pythonFailure = (stage, result) => new Error([
 const preflight = spawnSync(python, ['scripts/pyshacl-oracle.py', '--check'], pythonOptions);
 if (preflight.error || preflight.status !== 0) throw pythonFailure('dependency preflight', preflight);
 
+const {rules,probes}=portabilityCases(cases,expected);
 const payload = [];
-for (const item of cases) {
+for (const item of [...cases,...probes]) {
   item.shapesBase ??= base;
   item.dataBase ??= base;
   const input = { shapes: item.shapes, data: item.data, shapesBase: item.shapesBase, dataBase: item.dataBase };
@@ -221,6 +223,11 @@ for (const item of cases) {
   assert.equal(actual.status, 'validated', `${item.name}: ${JSON.stringify(actual)}`);
   const audit = JSON.parse(request(JSON.stringify({ ...input, operation: 'audit' })));
   assert.equal(audit.status, 'supported', item.name + ': audit');
+  if(rules.has(item.name)) {
+    const rule=rules.get(item.name);
+    rule.notices=audit.portability.filter(p=>p.code===rule.code);
+    assert(rule.notices.length>0,item.name+': missing portability warning');
+  }
   assert.equal(typeof audit.dataRdf, 'string', 'Audit must expose the same parsed data blank nodes');
   const shapes = parse(item.shapes, item.shapesBase), data = parse(item.data, item.dataBase);
   const oracle = await new SHACLValidator(shapes).validate(data);
@@ -251,14 +258,33 @@ try { result = JSON.parse(processResult.stdout); }
 catch { throw pythonFailure('JSON response', processResult); }
 const factory = Object.assign(Object.create(rdf), { dataset: quads => new Store(quads) });
 const secondary = await new Validator(parse(prefixes + 'ex:S a sh:NodeShape; sh:targetNode "invalid"; sh:datatype xsd:integer .'), { factory }).validate({ dataset: parse('') });
-const rows = result.cases.map(row => ({ ...row, conforms: row.product.conforms, results: row.product.results,
-  status: row.comparisons.every(c => c.status === 'matched') ? 'matched' : 'documented-engine-divergence' }));
+if(processResult.status!==0 || result.failures.length) throw new Error('Independent comparison failed:\n'+JSON.stringify(result.failures,null,2));
+assert.deepEqual(result.cases.map(c=>c.name),payload.map(c=>c.name));
+const rows = result.cases.slice(0,cases.length).map(row => ({ ...row, conforms: row.product.conforms, results: row.product.results,
+  status: row.comparisons.find(c=>c.status!=='matched')?.status ?? 'matched' }));
+for(const row of rows) {
+  assert.equal(row.comparisons.length,2);
+  assert(row.comparisons.some(c=>c.status==='matched'),row.name+': no independent matching engine');
+  if(row.status!=='matched') assert(rules.has(row.name),row.name+': missing independent control pair');
+}
+const controls=result.cases.slice(cases.length);
+for(const row of controls) {
+  assert(row.inputGraphsIsomorphic && row.jsonRdfConsistent && row.semanticExpectationPassed);
+  assert.equal(row.comparisons.length,2);
+  assert(row.comparisons.every(c=>c.status==='matched'),row.name+': controls require both engines');
+}
+const coverage=[...rules].map(([name,rule])=>({
+  name,...rule,original:rows.find(r=>r.name===name).comparisons,
+  controls:['parallel','counter'].map(k=>controls.find(c=>c.name==='control/'+k+'/'+name)),
+}));
 const evidence = {
   engines: [{ name: 'rdf-validate-shacl', version: rdfjsVersion }, { name: 'pySHACL', version: result.versions.pyshacl, rdflib: result.versions.rdflib }],
   comparison: 'RDF graph isomorphism over input graphs plus projected result graphs, preserving anonymous sourceShape/focus/value identity and distinct result multiplicity; paths compared structurally.',
   comparedFields: ['conforms', 'focusNode', 'sourceShape (input-linked blank-node isomorphism)', 'sourceConstraintComponent', 'resultSeverity', 'value', 'resultPath (structural)'],
   optionalFields: 'Engine-generated resultMessage and detail excluded; official fixture tests separately check required messages.',
   projectionSelfTests: result.projectionSelfTests, totalCases: cases.length,
+  portability:{originalCasesCovered:coverage.length,controlCases:controls.length,
+    matchedComparisons:controls.flatMap(c=>c.comparisons).filter(c=>c.status==='matched').length,coverage},
   comparisonCounts: {
     total: rows.reduce((n, row) => n + row.comparisons.length, 0),
     matched: rows.flatMap(row => row.comparisons).filter(row => row.status === 'matched').length,
@@ -272,8 +298,6 @@ const evidence = {
 };
 fs.mkdirSync('audit/2026-10-10', { recursive: true });
 fs.writeFileSync('audit/2026-10-10/oracle.json', JSON.stringify(evidence, null, 2) + '\n');
-if (processResult.status !== 0 || result.failures.length) {
-  throw new Error('Independent oracle comparison failed:\n' + JSON.stringify(result.failures, null, 2));
-}
+console.log(`${coverage.length} portability boundaries, ${controls.length} extra controls, ${evidence.portability.matchedComparisons} matching comparisons.`);
 const divergences = rows.flatMap(r => r.comparisons).filter(r => r.status !== 'matched').length;
-console.log(`${rows.length}/${cases.length} cases verified against two independent engines; ${divergences} explicitly checked engine divergences; ${result.projectionSelfTests} comparison-harness self-tests.`);
+console.log(`${rows.length}/${cases.length} cases verified against two independent engines; ${divergences} documented external differences or errors; ${result.projectionSelfTests} comparison-harness self-tests.`);

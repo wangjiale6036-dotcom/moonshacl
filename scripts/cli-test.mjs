@@ -114,6 +114,11 @@ for (const [status,args] of extra) {
 const version=spawnSync(process.execPath,['cli.mjs','--version'],{encoding:'utf8'});
 assert.equal(version.status,0);assert.equal(version.stdout.trim(),`MoonSHACL ${JSON.parse(fs.readFileSync('package.json','utf8')).version}`);
 fs.mkdirSync('artifacts',{recursive:true});
-const checks=cases.length+1+9+extra.length;
+const audit=spawnSync(process.execPath,['cli.mjs','audit','examples/portability/shapes.ttl','examples/portability/data.ttl','--strict'],{encoding:'utf8'});
+assert.equal(audit.status,0,audit.stderr);
+const inspection=JSON.parse(audit.stdout);
+assert.deepEqual(inspection.diagnostics,[]);
+assert.deepEqual(inspection.portability.map(p=>p.code).sort(),['dot-all','infinite-bound','numeric-precision']);
+const checks=cases.length+1+9+extra.length+1;
 fs.writeFileSync('artifacts/cli-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} CLI checks passed.`);

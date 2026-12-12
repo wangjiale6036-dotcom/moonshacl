@@ -1,0 +1,2 @@
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+<urn:item> <urn:value> 9007199254740993, "INF"^^xsd:double ; <urn:label> "a\nb\nc" .

@@ -1,0 +1,3 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+<urn:price> sh:targetNode <urn:item> ; sh:path <urn:value> ; sh:minExclusive 1 .
+<urn:note> sh:targetNode <urn:item> ; sh:path <urn:label> ; sh:pattern "^a.*c$" ; sh:flags "s" .
