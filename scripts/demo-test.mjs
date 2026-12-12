@@ -19,7 +19,7 @@ assert.equal(build.engineSha256, crypto.createHash('sha256').update(read('moonsh
 for (const asset of ['app.js', 'styles.css', 'worker.js', 'licenses/runtime/moonttl-LICENSE', 'licenses/runtime/moonbit-core-LICENSE', 'licenses/Unicode-DATA-LICENSE.txt']) assert(read(asset).length > 0);
 // The demo page, both copies of each report, and the attribution page must stay navigable offline.
 const reports = ['REAL-DATA', 'PERFORMANCE', 'PERFORMANCE-BEFORE', 'PERFORMANCE-ROUND1', 'PERFORMANCE-CONFIRMATION'];
-const pages = ['index.html', 'THIRD_PARTY.md', ...reports.flatMap(name => [`${name}.zh-CN.md`, `docs/${name}.zh-CN.md`])];
+const pages = ['index.html', 'workbench.html', 'THIRD_PARTY.md', ...reports.flatMap(name => [`${name}.zh-CN.md`, `docs/${name}.zh-CN.md`])];
 for (const page of pages) {
   const links = page.endsWith('.html') ? /\b(?:href|src)="([^"]+)"/g : /\]\(([^)]+)\)/g;
   const location = pathToFileURL(`dist/demo/${page}`);

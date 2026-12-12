@@ -18,7 +18,7 @@ if (target !== path.join(outputRoot, 'demo') || fs.lstatSync(target, {throwIfNoE
 }
 fs.rmSync(target, {recursive: true, force: true});
 fs.mkdirSync(target, {recursive: true});
-for (const file of ['index.html', 'app.js', 'styles.css', 'worker.js']) {
+for (const file of ['index.html', 'app.js', 'styles.css', 'worker.js', 'workbench.html', 'workbench.js', 'workbench.css']) {
   fs.copyFileSync(`demo/${file}`, path.join(target, file));
 }
 fs.copyFileSync('dist/moonshacl.mjs', path.join(target, 'moonshacl.mjs'));

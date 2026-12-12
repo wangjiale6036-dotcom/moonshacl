@@ -36,7 +36,7 @@ assert.equal(dcat.report.conforms,true);
 const review=JSON.parse(run(process.execPath,[path.join(cliDir,'examples/review.mjs')]));
 assert.equal(review.passed,5);
 assert.equal(review.version,manifest.version);
-for(const file of ['dist/demo/index.html','dist/demo/worker.js','dist/demo/demo-data.json','scripts/serve-demo.mjs','PROPOSAL.zh-CN.md','docs/ACCEPTANCE.zh-CN.md']) {
+for(const file of ['dist/demo/index.html','dist/demo/workbench.html','dist/demo/workbench.js','dist/demo/workbench.css','dist/demo/worker.js','dist/demo/demo-data.json','scripts/serve-demo.mjs','PROPOSAL.zh-CN.md','docs/ACCEPTANCE.zh-CN.md']) {
   assert(fs.statSync(path.join(cliDir,file)).size>0);
 }
 assert.deepEqual(fs.readFileSync(path.join(cliDir,'dist/demo/moonshacl.mjs')),fs.readFileSync(path.join(cliDir,'dist/moonshacl.mjs')));

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>草稿工作台 · MoonSHACL</title>
+  <link rel="stylesheet" href="./workbench.css">
+  <script type="module" src="./workbench.js"></script>
+</head>
+<body>
+  <header><nav><a href="./">← MoonSHACL</a><span>● 本地运算 · 无文件上传</span></nav></header>
+  <main aria-busy="false">
+    <div class="intro">
+      <div><p class="overline">MOONSHACL / 2017 CORE</p><h1>草稿工作台</h1>
+      <p>逐步修复数据，核对每项变化。只有通过校验并提交后，已保存图才会改变。</p></div>
+      <button id="sample" class="secondary">试用缺少两个地址的真实目录 ↗</button>
+    </div>
+    <div role="alert" id="error" hidden></div>
+    <div role="status" id="notice">选择本地文件或粘贴 Turtle 文本。会话仅保存在当前页面，刷新前请导出。</div>
+    <details id="source" open>
+      <summary>01　导入规则与数据 <span id="source-summary">UTF-8 · 每份最多 2 MiB</span></summary>
+      <div class="content">
+        <div class="pair">
+          <div><label for="shape-file">SHACL 规则</label><input type="file" id="shape-file" accept=".ttl,.nt,.txt">
+            <textarea id="shapes" aria-label="规则文本" rows="7" spellcheck="false" placeholder="在此粘贴 SHACL Core 规则"></textarea></div>
+          <div><label for="data-file">RDF 数据</label><input type="file" id="data-file" accept=".ttl,.nt,.txt">
+            <textarea id="data" aria-label="数据文本" rows="7" spellcheck="false" placeholder="在此粘贴 RDF 数据，也可以从空图开始"></textarea></div>
+        </div>
+        <p>使用绝对 IRI 或显式 @base。严格模式拒绝未执行扩展，引用外部规则请用 CLI 的 --resources。重新导入将替换当前会话。</p>
+        <button id="load">导入并校验</button>
+      </div>
+    </details>
+    <div id="workspace" hidden>
+      <div class="columns">
+        <section>
+          <h2>02　编辑草稿 <span id="count">0 步</span></h2>
+          <div class="content">
+            <div id="presets" hidden><p>Kaunas 空气质量目录 · CC0 元数据投影，使用本地应用规则。已在副本中移除两个地址。</p>
+              <div class="row"><button id="first" class="secondary">填入地址 A</button><button id="second" class="secondary">填入地址 B</button><button id="swap" class="secondary">修 A 并移除 C</button></div>
+            </div>
+            <label for="remove">删除三元组</label><textarea id="remove" rows="3" spellcheck="false" placeholder="可留空，每步先删除"></textarea>
+            <label for="add">新增三元组</label><textarea id="add" rows="3" spellcheck="false" placeholder="可留空，再执行新增"></textarea>
+            <p>每个文本框独立解析。请写完整 IRI 或声明前缀。文本补丁不接受空白节点。</p>
+            <div class="row"><button id="stage">加入草稿并预检</button><button id="clear" class="quiet">清空输入</button></div>
+            <ol id="steps"></ol>
+            <div class="row"><button id="undo" class="secondary">撤销上一步</button><button id="discard" class="quiet">丢弃全部草稿</button><button id="export-steps" class="quiet">导出步骤</button></div>
+            <fieldset><legend>可选的提交保护</legend>
+              <label><input id="protect" type="checkbox">保留已保存图的全部校验目标</label>
+              <label><input id="nonempty" type="checkbox">禁止提交空图</label>
+            </fieldset>
+            <button id="commit">校验并提交草稿 →</button>
+            <p id="hint"></p>
+          </div>
+        </section>
+        <section>
+          <h2>03　审核变化 <span id="outcome"></span></h2>
+          <div class="content">
+            <strong id="summary"></strong>
+            <div id="blocked" hidden></div>
+            <div id="counts">
+              <div>已修复<b id="resolved">0</b></div>
+              <div>仍存在<b id="persistent">0</b></div>
+              <div>新增问题<b id="added">0</b></div>
+            </div>
+            <p id="info"></p>
+            <div id="findings"></div>
+            <div class="row"><button id="export-saved" class="secondary">导出已保存图 .nt</button><button id="export-report" class="quiet">导出报告 .json</button></div>
+            <details><summary>已保存图</summary><pre id="saved"></pre></details>
+            <details><summary>候选图</summary><pre id="candidate"></pre></details>
+            <details><summary>完整引擎响应</summary><pre id="response"></pre></details>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer>数据保留在浏览器内存中。页面关闭后不会自动恢复。<a href="./REAL-DATA.zh-CN.md">目录来源及许可</a></footer>
+  </main>
+</body>
+</html>
