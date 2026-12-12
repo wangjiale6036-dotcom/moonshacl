@@ -2,6 +2,8 @@
 
 **MoonBit 原生 SHACL 2017 Core 图契约与事务校验库 · v0.6.0**
 
+[![CI](https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml)　[发布源码的五项 CI 全部通过](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926849623) · [公开包 rc1 / rc2 三后端安装实测](docs/evidence/v0.6.0-registry.json)
+
 [项目申报书](PROPOSAL.zh-CN.md) · [验收步骤与源码对照](docs/ACCEPTANCE.zh-CN.md) · [发行包](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.6.0) · [Mooncakes](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.6.0) · [CI 记录](https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml)
 
 Alice 和 Bob 就职于同一家公司。删除公司名称，会同时破坏两个人的 `employer → name` 关系。MoonSHACL 在提交前拦住这次删除，指出受影响的两个人，并复用无关的 Carol 的结果。替换名称时，可以先预览候选图，确认后再原子提交。

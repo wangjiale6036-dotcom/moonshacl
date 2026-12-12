@@ -4,6 +4,10 @@
 
 ## 2026 年 12 月 12 日的干净源码实测
 
+**[发布源码 134dbb3 的 CI 共 5 项，全部通过](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926849623)**。Windows 和 Linux 各验证 rc1 与 rc2，另在 Linux 直接用默认工具链运行三后端。公开包 [Mooncakes 0.6.0](https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.6.0) 已用两个独立消费者从 registry 安装，rc1、rc2 各在三个后端通过。两次下载的 SHA-256 均匹配索引。[安装原始记录](evidence/v0.6.0-registry.json) · [CI 分步记录](evidence/v0.6.0-ci.json)
+
+Mooncakes 采用 [134dbb3](https://github.com/wangjiale6036-dotcom/moonshacl/commit/134dbb3e3ca5e8e816e22d8598b8e5104bb301e8) 发布。GitHub 发行快照随后补入安装结果与文档链接，库、CLI、演示、用例、测试脚本及构建配置保持一致。
+
 从[实现提交 eab3f12](https://github.com/wangjiale6036-dotcom/moonshacl/commit/eab3f128c8e2d39198343f2a06d3a3f7b69d336e)分别克隆两份 Windows 工作区，安装依赖，重新生成接口并检查差异。以下两份记录包含源提交、编译器与 Core、模块配置哈希、三个后端、对照结果、浏览器和数据流程。每个后端的 98 个固定 Core 用例包含在测试中，不重复计数。
 
 | Windows 干净克隆 | JS | Wasm-GC | Native | 实际 Chrome 操作 | 真实目录 |

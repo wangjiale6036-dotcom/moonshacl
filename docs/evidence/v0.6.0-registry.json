@@ -1,0 +1,60 @@
+[
+  {
+    "createdAt": "2026-12-12T11:48:17.626379+08:00",
+    "checkedAt": "2026-12-12T03:49:20.9919692Z",
+    "consumerSource": "134dbb3e3ca5e8e816e22d8598b8e5104bb301e8",
+    "publishedSource": "134dbb3e3ca5e8e816e22d8598b8e5104bb301e8",
+    "module": "wangjiale6036-dotcom/moonshacl@0.6.0",
+    "mode": "registry",
+    "compiler": "1.0.0-rc1+3c0520448",
+    "archiveSha256": "c1026d98a86029dd0a0783feffccfc32248d4f4b27a6abd30ef3e1b35ab543fc",
+    "matchesRegistry": true,
+    "backends": [
+      {
+        "target": "js",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "wasm-gc",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "native",
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "privateFieldsChecked": 6
+  },
+  {
+    "createdAt": "2026-12-12T11:48:17.626379+08:00",
+    "checkedAt": "2026-12-12T03:48:56.1366972Z",
+    "consumerSource": "eab3f128c8e2d39198343f2a06d3a3f7b69d336e",
+    "publishedSource": "134dbb3e3ca5e8e816e22d8598b8e5104bb301e8",
+    "module": "wangjiale6036-dotcom/moonshacl@0.6.0",
+    "mode": "registry",
+    "compiler": "1.0.0-rc2+ca74ebe6d",
+    "archiveSha256": "c1026d98a86029dd0a0783feffccfc32248d4f4b27a6abd30ef3e1b35ab543fc",
+    "matchesRegistry": true,
+    "backends": [
+      {
+        "target": "js",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "wasm-gc",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "native",
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "privateFieldsChecked": 6
+  }
+]

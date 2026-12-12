@@ -82,6 +82,8 @@ pySHACL、RDF/JS、RDF4J 已有成熟能力，SHACL、事务、增量或离线�
 
 [GitHub 主仓库][repo] · [v0.6.0 发行页][current-release] · [Mooncakes 0.6.0][current-package] · [验收入口][current] · [持续集成][current-ci]
 
+2026 年 12 月 12 日，[发布源码的 5 项 CI](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926849623)全部通过，包括 Windows 和 Linux 上的 rc1、rc2 以及 Linux 默认工具链。发布后从 Mooncakes 重新安装，rc1、rc2 的三个后端均通过[独立调用验证][registry-proof]。本次提交的验收资料按实际日期记录。
+
 本版源码使用 `npm run acceptance` 完整复验。rc1、rc2 的本地 JavaScript、Wasm-GC、Native 各通过 1,761 个测试块，每后端包含 98 个固定 Core 用例，零排除。另通过 JSON 接口 67 项、CLI 25 项、真实目录 41 项、演示分发 12 类、浏览器交互 9 组与 10 个 Core 业务案例。独立对照共 284 次，276 次匹配，7 个已记录差异和 1 个已记录的外部引擎错误，未出现意外失败。测试块和块内案例不累加。
 
 ### 早期发行及两轮优化历史记录
@@ -131,3 +133,4 @@ v0.4.0 保留原发行记录。本次 rc1 构建、测试、依赖版本和安�
 [current-release]: https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.6.0
 [current-package]: https://mooncakes.io/docs/wangjiale6036-dotcom/moonshacl@0.6.0
 [current-ci]: https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml
+[registry-proof]: docs/evidence/v0.6.0-registry.json
