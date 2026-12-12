@@ -55,9 +55,11 @@ pub(all) enum Decision {
 pub struct Draft {
   // private fields
 }
+pub fn Draft::checkpoint(Self) -> String raise ValidationFailure
 pub fn Draft::commit(Self) -> Review raise ValidationFailure
 pub fn Draft::discard(Self) -> Unit
 pub fn Draft::preview(Self) -> Review raise ValidationFailure
+pub fn Draft::restore(Self, String) -> Review raise ValidationFailure
 pub fn Draft::stage(Self, Array[Triple], Array[Triple]) -> Unit raise ValidationFailure
 pub fn Draft::step_count(Self) -> Int32
 pub fn Draft::undo(Self) -> Bool raise ValidationFailure

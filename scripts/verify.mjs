@@ -60,7 +60,7 @@ for(const target of ['js','wasm-gc','native']) {
   const summary=log.match(/Total tests: (\d+), passed: (\d+), failed: (\d+)\./);
   assert(summary,`${target}: missing test summary`);
   assert.equal(summary[1],summary[2]);assert.equal(summary[3],'0');
-  assert(Number(summary[1])>=1771,`${target}: missing test blocks`);
+  assert(Number(summary[1])>=1779,`${target}: missing test blocks`);
   fs.writeFileSync(`${outputDir}/conformance-${target}.json`,JSON.stringify(conformance,null,2));
   if(target==='js')fs.writeFileSync(`${outputDir}/conformance.json`,JSON.stringify(conformance,null,2));
   const demo=run(moon,['run','src/demo','--target',target],`demo-${target}`);

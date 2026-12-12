@@ -53,6 +53,7 @@ struct Shape {
 ///|
 /// Compiled shapes are reusable and isolated from caller-owned arrays.
 pub struct Plan {
+  priv source_triples : Array[Triple]
   priv shapes : Map[Term, Shape]
   priv shape_order : Array[Term]
   priv parents : Map[Term, Array[Term]]
@@ -619,6 +620,7 @@ fn check_cycle(
   let active : Map[Term, Bool] = Map([])
   let stack : Array[(Term, Bool)] = [(id, false)]
   let sibling_plan : Plan = {
+    source_triples: c.graph.triples,
     shapes,
     parents,
     shape_order: [],
@@ -798,6 +800,7 @@ pub fn compile(
   }
   if c.problems.is_empty() {
     Ok({
+      source_triples: graph.triples,
       shapes,
       shape_order: ids,
       parents,
