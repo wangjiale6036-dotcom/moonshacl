@@ -2,6 +2,19 @@
 
 [公开申报书](../PROPOSAL.zh-CN.md) · [固定版本源码](https://github.com/wangjiale6036-dotcom/moonshacl/tree/v0.6.0) · [GitHub Actions](https://github.com/wangjiale6036-dotcom/moonshacl/actions/workflows/ci.yml) · [发行下载](https://github.com/wangjiale6036-dotcom/moonshacl/releases/tag/v0.6.0)
 
+## 2026 年 12 月 12 日的干净源码实测
+
+从[实现提交 eab3f12](https://github.com/wangjiale6036-dotcom/moonshacl/commit/eab3f128c8e2d39198343f2a06d3a3f7b69d336e)分别克隆两份 Windows 工作区，安装依赖，重新生成接口并检查差异。以下两份记录包含源提交、编译器与 Core、模块配置哈希、三个后端、对照结果、浏览器和数据流程。每个后端的 98 个固定 Core 用例包含在测试中，不重复计数。
+
+| Windows 干净克隆 | JS | Wasm-GC | Native | 实际 Chrome 操作 | 真实目录 |
+|---|---:|---:|---:|---:|---:|
+| [rc1 完整结果](evidence/v0.6.0-rc1.json) | 1761/1761 | 1761/1761 | 1761/1761 | 9/9 | 41/41 |
+| [rc2 完整结果](evidence/v0.6.0-rc2.json) | 1761/1761 | 1761/1761 | 1761/1761 | 9/9 | 41/41 |
+
+该提交的[首轮 CI](https://github.com/wangjiale6036-dotcom/moonshacl/actions/runs/48926523890)通过 Linux 双版本与默认工具链，但 Windows 安装器缺少 unzip 命令。后续 Windows 工作流使用[固定摘要的官方 ZIP 和 .NET 解压](../scripts/install-windows-ci.ps1)。每次 CI 的平台状态以对应提交的任务记录为准。
+
+同一 rc2 克隆下完成 [12 个场景实测](evidence/v0.6.0-benchmark.json)，每项预热 5 次、采样 25 次，所有场景计时前后均通过语义核对。哈希全量重建耗时除以缓存预检耗时的中位数比值为 0.94–3.51。100 人全部受影响时预检为 1.888 ms，全量为 1.768 ms，预检约慢 6.8%。这些结果只描述本机该次运行。
+
 ## 先检查三个可运行场景
 
 解压发行页上的 `moonshacl-0.6.0-cli.tar.gz`，在解压后的项目目录使用 Node.js 24。演示和自检均在本地运行。

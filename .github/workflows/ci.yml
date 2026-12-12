@@ -46,7 +46,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install verified MoonBit archives with Windows .NET
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/install-windows-ci.ps1 -Version $env:EXPECTED_MOONBIT
       - uses: hustcer/setup-moonbit@v1.22
+        if: runner.os != 'Windows'
         with:
           version: ${{ matrix.compiler }}
           core-version: ${{ matrix.compiler }}
