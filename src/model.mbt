@@ -175,7 +175,7 @@ pub fn Term::to_ntriples(self : Term) -> String {
 }
 
 ///|
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum Path {
   Predicate(String)
   Inverse(Path)

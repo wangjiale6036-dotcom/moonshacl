@@ -214,6 +214,7 @@ fn request_checked(input : String) -> String raise @moonshacl.ValidationFailure 
     "diagnostics": Json::array(plan.diagnostics().map(p => p.to_json())),
     "committed": update.committed,
     "before": before.to_json(),
+    "diff": before.diff(update.report, same_scope=true).to_json(),
     "report": update.report.to_json(),
     "graphRdf": session.graph().to_ntriples(),
     "graphTriples": session.graph().size(),

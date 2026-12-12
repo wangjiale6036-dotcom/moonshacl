@@ -62,7 +62,7 @@ pub(all) struct Inspection {
 }
 pub fn Inspection::impact_json(Self) -> @json.Json
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum Path {
   Predicate(String)
   Inverse(Path)
@@ -109,8 +109,18 @@ pub(all) struct Report {
   checked : Int32
   reused : Int32
 }
+pub fn Report::diff(Self, Self, same_scope? : Bool) -> ReportDiff
 pub fn Report::to_graph(Self) -> Graph
 pub fn Report::to_json(Self) -> @json.Json
+
+pub(all) struct ReportDiff {
+  resolved : Array[ValidationResult]
+  persistent : Array[ValidationResult]
+  added : Array[ValidationResult]
+  uncertain_before : Array[ValidationResult]
+  uncertain_after : Array[ValidationResult]
+}
+pub fn ReportDiff::to_json(Self) -> @json.Json
 
 pub struct Session {
   // private fields

@@ -78,6 +78,21 @@ const failed = run({...proposal,operation:'preview',additions:''});
 check(failed.report.conforms,false);
 check(failed.report.results,run({shapes:proposal.shapes,data:failed.candidateRdf}).report.results);
 check(failed.graphRdf,preview.graphRdf);
+check(failed.diff.added,failed.report.results);
+const catalogue=read('real-catalogue/data');
+const urls=catalogue.split(/\r?\n/).filter(line=>line.includes('#accessURL>'));
+const broken=catalogue.replace(urls[0],'').replace(urls[1],'');
+const edit={operation:'preview',strict:true,shapes:read('real-catalogue/application-shapes'),data:broken,additions:urls[0],removals:urls[2]};
+const changed=run(edit);
+check([changed.before.results.length,changed.report.results.length],[4,4]);
+for (const [group,index] of [['resolved',0],['persistent',1],['added',2]]) {
+  const iri=urls[index].split('>')[0].slice(1);
+  check(changed.diff[group].length,2);
+  check(changed.diff[group].every(r=>r.focusNode.value===iri||r.value?.value===iri),true);
+}
+check(changed.diff,run({...edit,operation:'update'}).diff);
+check(changed.diff.uncertainBefore,[]);
+check(changed.diff.uncertainAfter,[]);
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/bridge-checks.json',JSON.stringify({checks,passed:checks,failed:0},null,2)+'\n');
 console.log(`${checks}/${checks} JSON bridge boundary checks passed.`);
